@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light" />
+<title>Comprendre les agents IA — Présentation interactive (30 min)</title>
+<style>
+  :root { --ink:#101F36;--navy:#101D34;--deep:#0A1830;--muted:#61718B;--sub:#93A2B9;--line:#DCE5EF;--mist:#F4F7FB;--light:#FBFCFE;--white:#FFF;--teal:#0F9E9A;--aqua:#50D2C3;--mint:#E5FAF6;--violet:#6458DC;--lilac:#F0EEFF;--amber:#E5A73B;--cream:#FFF6E6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0;padding:0;width:100%;height:100%;background:#081525;color:var(--ink);overflow:hidden;font-family: "Aptos", "Inter", "Segoe UI",Arial,sans-serif; font-weight:400; }
+  button {font:inherit}
+  button:focus-visible, a:focus-visible {outline:3px solid #58d4c4;outline-offset:3px}
+  #viewport {position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle at 80% 10%,#142A46 0%,#081525 68%)}
+  #stage {position:absolute;top:50%;left:50%;width:1280px;height:720px; transform:translate(-50%,-50%) scale(1);transform-origin:center center;box-shadow:0 20px 80px rgba(0,0,0,.35);}
+  .slide {position:absolute;inset:0;width:1280px;height:720px;overflow:hidden;background:var(--light);display:none;isolation:isolate}
+  .slide.active {display:block;}
+  .slide.dark {background:var(--deep);color:white}
+  .slide::after {content:"";position:absolute;right:-130px;bottom:-155px;width:335px;height:335px;border-radius:50%;border:1px solid rgba(125,157,191,.13);pointer-events:none;z-index:0}
+  .slide.dark::after{border-color:rgba(255,255,255,.11)}
+  .slide > * {position:relative;z-index:1}
+  .topline {position:absolute;left:74px;right:75px;top:36px;display:flex;align-items:center;justify-content:space-between;height:22px;color:#50627C;font-size:13px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase}
+  .topline .brand{display:flex;align-items:center;gap:11px;letter-spacing:1.6px}
+  .topline .brand i{display:inline-block;width:13px;height:13px;border:4px solid var(--teal);transform:rotate(45deg);border-radius:3px}
+  .topline.darkline{color:#AABBD0}
+  .counter {font-size:12px;color:#8A9CB2;letter-spacing:1.5px;}
+  .darkline .counter{color:#98ABC5}
+  .foot {position:absolute;left:74px;right:74px;bottom:30px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8796A8}
+  .foot strong{color:#40536D;font-size:13px}
+  .dark .foot{color:#91A7C0}
+  .dark .foot strong{color:#CBD8E7}
+  .section {position:absolute;top:92px;left:74px;width:1130px;font-size:14px;font-weight:850;letter-spacing:2px;color:var(--teal);text-transform:uppercase;}
+  .section.alt{color:#6EDFD3}
+  h1,h2,h3,p {margin:0}
+  h1 {font-size:84px;line-height:1.035;letter-spacing:-4.5px;font-weight:800;}
+  h2 {font-size:49px;line-height:1.11;letter-spacing:-2.45px;font-weight:800;max-width:1120px;}
+  h3 {font-size:26px;line-height:1.16;letter-spacing:-.75px;font-weight:800;}
+  .decktitle{position:absolute;left:74px;top:135px}
+  .subtitle{font-size:23px;line-height:1.5;color:#62758E}
+  .lead{font-size:23px;color:#54677E;line-height:1.5;max-width:900px}
+  .slidehead{position:absolute;left:74px;top:130px;right:74px}
+  .slidehead .lead{margin-top:13px}
+  .dark .lead{color:#B5C8DB}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:100px;background:var(--mint);color:#087A77;font-size:14px;font-weight:800;letter-spacing:.2px}
+  .pill.violet{background:var(--lilac);color:#5547CB}
+  .pill.amber{background:var(--cream);color:#98651A}
+  .pill.darkpill{background:rgba(90,225,204,.13);color:#8AEEE2;border:1px solid rgba(90,225,204,.27)}
+  .number {font-size:14px;color:#7C8CA2;font-weight:750;letter-spacing:1px}
+  .label{font-size:15px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#7686A0}
+  .bigline{font-size:25px;line-height:1.4;font-weight:550;}
+  .small{font-size:17px;line-height:1.45;color:#60728B}
+  .mini{font-size:15px;line-height:1.4;color:#60728B}
+  .strong{font-weight:800;color:var(--ink)}
+  .strongwhite{font-weight:800;color:white}
+  .accent{color:#36D9C8}
+  .accent-dark{color:var(--teal)}
+  .icon{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .icon.sm{width:24px;height:24px;stroke-width:2.2}
+  .icon.xl{width:52px;height:52px;stroke-width:1.8}
+  .card{border:1px solid #E0E8F1;border-radius:22px;background:#FFF;box-shadow:0 8px 28px rgba(26,56,84,.055)}
+  .card.darkcard{background:#172942;border-color:#27425E;box-shadow:none;color:white}
+  .softblock{border-radius:20px;background:#F5F8FC;border:1px solid #E8EDF4}
+  .tint-mint{background:#E9FAF6;border-color:#CCEEE7}
+  .tint-violet{background:#F1EFFD;border-color:#E0DCFB}
+  .tint-cream{background:#FFF6E9;border-color:#F5E4C8}
+  .circle-icon{width:67px;height:67px;border-radius:19px;background:#EDF4FA;color:#1E5B9F;display:flex;align-items:center;justify-content:center}
+  .circle-icon.mint{background:#DDF8F1;color:#058D81}
+  .circle-icon.violet{background:#ECEAFE;color:#6458DC}
+  .circle-icon.cream{background:#FFF0D5;color:#B47C25}
+  .chip{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;background:white;border:1px solid #DDE7F0;border-radius:9px;font-size:15px;font-weight:800;color:#294361}
+  .callout{background:#E8FAF6;border-left:5px solid var(--teal);border-radius:0 14px 14px 0;padding:17px 24px;color:#176C68;font-size:20px;font-weight:700;line-height:1.33}
+  .darkcallout{background:#152C45;border:1px solid #2C4864;color:#D5F7F0;border-radius:14px;padding:15px 22px;font-size:19px}
+  .flowarrow{font-size:36px;font-weight:600;color:#97ABC0;line-height:1}
+  .avatar {border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;width:39px;height:39px;border:3px solid white;color:white}
+  .avatar.a {background:#5877B4}.avatar.b{background:#855FC4}.avatar.c{background:#15A59B}
+  .visgrid{background-image: radial-gradient(rgba(25,64,104,.12) 1px, transparent 1px);background-size:23px 23px}
+  .hr{height:1px;background:#D8E2EB}
+  .hero-blob {position:absolute;right:-110px;top:-150px;width:670px;height:670px;border:1px solid rgba(93,159,195,.22);border-radius:50%}
+  .hero-blob::before{content:"";position:absolute;inset:55px;border:1px solid rgba(93,159,195,.20);border-radius:50%}
+  .hero-blob::after{content:"";position:absolute;inset:115px;border:1px solid rgba(93,159,195,.15);border-radius:50%}
+  .hero-circles{position:absolute;right:95px;top:182px;width:350px;height:350px;}
+  .node{position:absolute;display:flex;align-items:center;justify-content:center;border:1px solid rgba(123,244,222,.34);background:rgba(70,227,202,.09);color:#88F5E1;border-radius:28px;box-shadow:0 0 35px rgba(35,191,170,.13)}
+  .node.primary{top:104px;left:108px;width:140px;height:140px;background:#1F6D7C;border-color:#63E3CD;color:#FFF;transform:rotate(7deg)}
+  .node.n1{top:0;left:148px;width:82px;height:82px}
+  .node.n2{top:117px;left:270px;width:82px;height:82px}
+  .node.n3{top:236px;left:157px;width:82px;height:82px}
+  .node.n4{top:111px;left:0;width:82px;height:82px}
+  .connectline{position:absolute;height:2px;background:rgba(114,225,215,.5);transform-origin:left center;z-index:-1}
+  .reveal{opacity:1;}
+  .slide.active .reveal {animation:arrive .65s both;animation-delay:var(--delay,0s)}
+  @keyframes arrive {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .dot {width:8px;height:8px;border-radius:50%;background:#72D9CD;display:inline-block}
+  .timeline-chip{height:4px;border-radius:4px;background:#D8E4ED;flex:1}
+  .timeline-chip.active{background:#18B3A7}
+  .pane{position:absolute;inset:0;padding:0}
+  .resource{font-size:14px;color:#8D9DB2}
+
+  /* navigation */
+  #controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(11,25,43,.9);border:1px solid rgba(188,212,239,.17);display:flex;align-items:center;gap:6px;padding:7px;border-radius:15px;color:#D7E6F6;backdrop-filter:blur(12px);box-shadow:0 10px 36px rgba(0,0,0,.28)}
+  #controls button{height:34px;min-width:37px;border:0;border-radius:9px;background:transparent;color:inherit;cursor:pointer;font-weight:750}
+  #controls button:hover{background:#243D5B}
+  #controls button:disabled{opacity:.3;cursor:default}
+  #controls #count{font-size:13px;letter-spacing:1px;min-width:65px;text-align:center;color:#C9DDED;font-weight:850}
+  #progress{position:fixed;z-index:90;bottom:0;height:4px;left:0;right:0;background:#1B3049;}
+  #progress span{height:100%;display:block;background:#4BDDCB;width:8.333%;transition:width .25s}
+  #notes{position:fixed;z-index:120;top:18px;right:18px;width:360px;max-height:calc(100vh - 115px);overflow:auto;border-radius:18px;background:#FFF;padding:27px 27px 28px;box-shadow:0 16px 60px rgba(0,0,0,.36);display:none;color:#243B58;font-size:16px;line-height:1.57}
+  #notes.open{display:block}
+  #notes h4{font-size:16px;margin:0 0 14px;color:#0D8079;text-transform:uppercase;letter-spacing:1px}
+  #notes .notescontent{white-space:pre-line}
+  #overview{position:fixed;z-index:130;inset:0;background:rgba(6,17,32,.95);padding:36px;display:none;overflow:auto}
+  #overview.open{display:block}
+  #overview h2{color:white;font-size:25px;letter-spacing:0;margin-bottom:22px}
+  #overview .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px;max-width:1200px;margin:0 auto}
+  #overview .thumb{min-height:115px;padding:17px;text-align:left;border:1px solid #45617A;border-radius:13px;background:#142840;color:white;cursor:pointer}
+  #overview .thumb:hover{border-color:#59DCCB;background:#204159}
+  #overview .thumb strong{display:block;color:#6EE5D5;font-size:13px;margin-bottom:10px}
+  #overview .thumb span{font-size:17px;line-height:1.24;font-weight:700;}
+  .kbd{display:inline-block;border:1px solid #9CB1C2;border-radius:5px;padding:1px 5px;font-family:monospace;font-size:12px}
+  #help{position:fixed;right:15px;bottom:19px;color:#A2B6C8;font-size:13px;z-index:90}
+
+  @media (prefers-reduced-motion: reduce) {.reveal,.slide.active .reveal{animation:none!important}}
+  @media print {
+    @page {size:13.333333in 7.5in;margin:0}
+    html,body{width:1280px!important;height:auto!important;overflow:visible!important;background:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #viewport{position:static!important;width:1280px!important;height:auto!important;overflow:visible!important;background:white!important}
+    #stage{position:static!important;width:1280px!important;height:auto!important;transform:none!important;box-shadow:none!important}
+    .slide,.slide.active{position:relative!important;display:block!important;width:1280px!important;height:720px!important;page-break-after:always;break-after:page;break-inside:avoid!important;}
+    .slide:last-child{page-break-after:auto;break-after:auto}
+    .reveal,.slide.active .reveal{opacity:1!important;animation:none!important;transform:none!important}
+    #controls,#notes,#overview,#progress,#help{display:none!important}
+  }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 18h3M15 14h2"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5A9.7 9.7 0 0 1 7 19l-4 2 1.1-4.5A8.5 8.5 0 1 1 20 11.5Z"/><path d="M7.5 11h9M7.5 14.5h6"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a4 4 0 0 0-7.8 1.2A4.5 4.5 0 0 0 3 14.5 4.2 4.2 0 0 0 7.4 19 3.6 3.6 0 0 0 12 22V5Zm0 0a4 4 0 0 1 7.8 1.2A4.5 4.5 0 0 1 21 14.5a4.2 4.2 0 0 1-4.4 4.5A3.6 3.6 0 0 1 12 22"/><path d="M8 10c2 0 4 2 4 4m4-4c-2 0-4 2-4 4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.2 2 .8 2.1-1.1 2.8 2.8-1.1 2.1.8 2L23 11v4l-2.2.7-.8 2 1.1 2.1-2.8 2.8-2.1-1.1-2 .8L14 24h-4l-.7-2.2-2-.8-2.1 1.1-2.8-2.8 1.1-2.1-.8-2L0 15v-4l2.2-.7.8-2L1.9 6.2 4.7 3.4l2.1 1.1 2-.8L10 2Z" transform="translate(1 -1) scale(.91)"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 8 9-8"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-2-3 2.1-2.1a4 4 0 0 1 5.6 5.6L17.5 12a4 4 0 0 1-5.6 0M12 18l-2.1 2.1a4 4 0 0 1-5.6-5.6L6.5 12a4 4 0 0 1 5.6 0"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.2 8.3-8 11-4.8-2.7-8-6-8-11V5l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-4 3.5-6 8-6s8 2 8 6v2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-2c0-3.5 3-5.5 7-5.5s7 2 7 5.5v2M17 4a3 3 0 0 1 0 6M17.5 13c2.8.4 4.5 2 4.5 5v2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="11" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4M12 15v3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21 4 20 3s-3-1-4.5.5L12 7 3.8 5.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L8 11l-2 3H3l-1 1 4 2 2 4 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1Z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A8 8 0 0 1 20 12M18.5 15A8 8 0 0 1 4 12"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6V2Z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 15V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v8c0 5-3 8-8 8h-2c-4 0-7-4-8-8l-1-3a2 2 0 0 1 4-1l3 5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</svg>
+<div id="viewport"><main id="stage" aria-label="Présentation sur les agents IA">
+
+<!-- 01 -->
+<section class="slide dark active" data-title="Comprendre les agents IA" data-notes="Durée : 1 min 30. Question d'ouverture : Que se passerait-il si une IA pouvait faire plus que répondre à une question ? Prenons un cas du quotidien : planifier une réunion. Indiquez que cette présentation ne nécessite aucune connaissance en programmation.">
+  <div class="hero-blob"></div>
+  <div class="topline darkline"><span class="brand"><i></i> LES BASES DE L'IA</span></div>
+  <div class="decktitle">
+    <h1 class="reveal" style="--delay:.15s">Comprendre<br/>les <span class="accent">agents IA</span><span style="color:#50D2C3">.</span></h1>
+    <p class="reveal" style="font-size:27px;line-height:1.45;color:#B9CADC;margin-top:24px;--delay:.25s">Du chatbot qui répond<br/>à l'assistant qui agit.</p>
+    <div class="reveal" style="display:flex;align-items:center;gap:12px;margin-top:39px;color:#A8BDD2;font-size:17px;--delay:.35s"><svg class="icon sm"><use href="#i-clock"/></svg> 30 minutes <span style="opacity:.4">|</span> Concepts + démonstration illustrée</div>
+  </div>
+  <div class="hero-circles" aria-hidden="true">
+    <div class="connectline" style="top:104px;left:185px;width:117px;transform:rotate(45deg)"></div>
+    <div class="connectline" style="top:193px;left:222px;width:109px;transform:rotate(-23deg)"></div>
+    <div class="connectline" style="top:227px;left:188px;width:112px;transform:rotate(48deg)"></div>
+    <div class="connectline" style="top:197px;left:45px;width:112px;transform:rotate(-18deg)"></div>
+    <div class="node n1"><svg class="icon xl"><use href="#i-chat"/></svg></div>
+    <div class="node n2"><svg class="icon xl"><use href="#i-calendar"/></svg></div>
+    <div class="node n3"><svg class="icon xl"><use href="#i-mail"/></svg></div>
+    <div class="node n4"><svg class="icon xl"><use href="#i-search"/></svg></div>
+    <div class="node primary"><svg class="icon" style="width:86px;height:86px"><use href="#i-brain"/></svg></div>
+  </div>
+  <div class="foot"><span>Une introduction aux systèmes capables d'utiliser des outils</span><strong>01 / 12</strong></div>
+</section>
+
+<!-- 02 -->
+<section class="slide" data-title="Et si l'IA réservait un vol ?" data-notes="Durée : 2 min. Présentez une demande simple : réserver un vol. Demandez au public : un chatbot qui suggère une destination a-t-il réellement trouvé et réservé le bon trajet ? Soulignez les actions nécessaires : consulter des disponibilités et tarifs en temps réel, comparer les options, puis demander une validation avant la réservation et le paiement.">
+  <div class="topline"><span class="brand"><i></i> LE PROBLÈME À RÉSOUDRE</span><span class="counter">02 / 12</span></div>
+  <div class="section">UN EXEMPLE DU QUOTIDIEN</div>
+  <div class="slidehead"><h2>« Réserve-moi un vol pour Paris<br/>la semaine prochaine. »</h2><p class="lead">Une demande simple. Mais plusieurs choix à vérifier.</p></div>
+  <div style="position:absolute;top:313px;left:74px;right:74px;height:244px;display:flex;gap:19px;align-items:stretch">
+    <div class="card reveal" style="--delay:.10s;flex:1;padding:29px 25px"><div class="circle-icon"><svg class="icon"><use href="#i-search"/></svg></div><h3 style="margin-top:23px">Rechercher</h3><p class="small" style="margin-top:11px">Consulter les vols, horaires et tarifs disponibles.</p></div>
+    <div class="card reveal" style="--delay:.22s;flex:1;padding:29px 25px"><div class="circle-icon violet"><svg class="icon"><use href="#i-target"/></svg></div><h3 style="margin-top:23px">Comparer</h3><p class="small" style="margin-top:11px">Évaluer le prix, la durée et les escales.</p></div>
+    <div class="card reveal" style="--delay:.34s;flex:1;padding:29px 25px"><div class="circle-icon mint"><svg class="icon"><use href="#i-plane"/></svg></div><h3 style="margin-top:23px">Préparer</h3><p class="small" style="margin-top:11px">Proposer le meilleur vol avant validation.</p></div>
+  </div>
+  <div class="callout" style="position:absolute;left:74px;right:74px;top:590px">Réserver un vol demande des <strong>données en temps réel et une validation avant paiement.</strong></div>
+  <div class="foot"><span>Exemple : rechercher et préparer la réservation d'un vol</span><strong>EXEMPLE 01</strong></div>
+</section>
+
+<!-- 03 -->
+<section class="slide" data-title="Trois façons d'utiliser l'IA" data-notes="Durée : 2 min. Cette présentation est une progression de capacités, pas une évolution historique universelle ou une hiérarchie scientifique stricte. Exemples : un filtre anti-spam classe des e-mails ; un assistant génératif rédige une invitation ; un agent trouve un créneau et demande confirmation. Ces approches peuvent se combiner.">
+  <div class="topline"><span class="brand"><i></i> QU'EST-CE QUI CHANGE ?</span><span class="counter">03 / 12</span></div>
+  <div class="section">COMPRENDRE LES CAPACITÉS</div>
+  <div class="slidehead"><h2>De l'IA qui reconnaît<br/>à l'IA qui <span style="color:#099A91">agit</span>.</h2><p class="lead">Les systèmes ne font pas tous la même chose.</p></div>
+  <div style="position:absolute;top:321px;left:74px;right:74px;display:flex;gap:19px;height:264px">
+    <div class="card reveal" style="--delay:.07s;flex:1;padding:26px 24px;border-top:6px solid #6081AB"><div class="circle-icon"><svg class="icon"><use href="#i-search"/></svg></div><p class="label" style="margin-top:20px">IA classique</p><h3 style="margin-top:5px">Reconnaître</h3><p class="small" style="margin-top:14px">Exemple : détecter un e-mail indésirable.</p></div>
+    <div class="card reveal" style="--delay:.22s;flex:1;padding:26px 24px;border-top:6px solid #7D71DA"><div class="circle-icon violet"><svg class="icon"><use href="#i-spark"/></svg></div><p class="label" style="margin-top:20px">IA générative</p><h3 style="margin-top:5px">Créer</h3><p class="small" style="margin-top:14px">Exemple : rédiger une invitation.</p></div>
+    <div class="card reveal" style="--delay:.37s;flex:1;padding:26px 24px;border-top:6px solid #13B2A4;background:#F5FFFD"><div class="circle-icon mint"><svg class="icon"><use href="#i-target"/></svg></div><p class="label" style="margin-top:20px;color:#098D83">Agent IA</p><h3 style="margin-top:5px">Choisir et agir</h3><p class="small" style="margin-top:14px">Exemple : chercher un créneau puis proposer l'invitation.</p></div>
+  </div>
+  <div class="foot"><span>Ces capacités peuvent se compléter dans un même système.</span><strong>03 / 12</strong></div>
+</section>
+
+<!-- 04 -->
+<section class="slide" data-title="Exemple concret : rédiger une demande de vol" data-notes="Durée : 3 min. Montrez le trajet complet : l'utilisateur fournit une destination, des dates et un budget ; le LLM transforme ces contraintes en un message clair. Expliquez qu'il génère le texte token après token, mais qu'il ne consulte pas ici les horaires, les places ou les prix réels. La recherche de vols nécessite un outil connecté à des données en direct.">
+  <div class="topline"><span class="brand"><i></i> LE MOTEUR LINGUISTIQUE</span><span class="counter">04 / 12</span></div>
+  <div class="section">LLM · LARGE LANGUAGE MODEL</div>
+  <div class="slidehead"><h2>Exemple : rédiger une demande<br/>de vol précise.</h2><p class="lead">Le LLM reprend le trajet, les dates et le budget pour produire un message.</p></div>
+  <div style="position:absolute;top:307px;left:74px;right:74px;height:205px;display:flex;align-items:center;gap:16px">
+    <div class="card reveal" style="--delay:.06s;flex:1;height:184px;padding:18px"><p class="label">01 · Prompt</p><p style="font-size:17px;line-height:1.3;margin-top:9px;font-weight:700">« Rédige un e-mail à une agence pour demander une proposition de vol aller-retour Casablanca–Paris, du 12 au 16 mai, budget maximum 350 €. »</p></div>
+    <span class="flowarrow">→</span>
+    <div class="card reveal" style="--delay:.19s;flex:0 0 249px;height:184px;padding:20px;background:#1B3153;color:white;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg class="icon xl" style="color:#72E4D5"><use href="#i-brain"/></svg><h3 style="margin-top:15px;color:white">LLM</h3><p style="font-size:14px;color:#B2CBE0;margin-top:4px">Modèle de langage</p></div>
+    <span class="flowarrow">→</span>
+    <div class="card reveal" style="--delay:.33s;flex:1;height:184px;padding:18px"><p class="label">02 · E-mail généré</p><p style="font-size:15.5px;line-height:1.25;margin-top:8px;font-weight:700">Objet : vol Casablanca–Paris<br/>Bonjour,<br/>Merci de me proposer un aller-retour du 12 au 16 mai, pour un budget maximal de 350 €.<br/>Cordialement.</p></div>
+  </div>
+  <div style="position:absolute;top:553px;left:74px;right:74px;display:flex;gap:15px">
+    <div class="softblock" style="flex:1;padding:14px 17px"><strong>Prompt</strong> <span class="small">= consigne</span></div>
+    <div class="softblock" style="flex:1;padding:14px 17px"><strong>Token</strong> <span class="small">= morceau de texte</span></div>
+    <div class="softblock" style="flex:1;padding:14px 17px"><strong>Contexte</strong> <span class="small">= informations fournies</span></div>
+  </div>
+  <div class="foot"><span>Le LLM rédige le message ; il ne vérifie pas encore les vols réels.</span><strong>04 / 12</strong></div>
+</section>
+
+<!-- 05 -->
+<section class="slide" data-title="Les limites d'un LLM seul" data-notes="Durée : 2 min 30. Insistez sur le mot « seul » : les applications d'IA actuelles peuvent donner à leurs modèles des outils. Un modèle sans ces outils ni autorisations ne connaît pas les calendriers réels et ne peut pas envoyer un e-mail. Un outil ne rend pas automatiquement toutes les réponses fiables : il faut parfois vérifier et demander l'accord humain.">
+  <div class="topline"><span class="brand"><i></i> POURQUOI DES AGENTS ?</span><span class="counter">05 / 12</span></div>
+  <div class="section">UN MODÈLE NE FAIT PAS TOUT</div>
+  <div class="slidehead"><h2>Un LLM seul n'a pas les « mains »<br/>pour agir.</h2><p class="lead">Il peut proposer une solution, pas exécuter toute la tâche.</p></div>
+  <div style="position:absolute;left:74px;right:74px;top:327px;height:230px;display:flex;gap:28px">
+    <div class="card" style="width:470px;padding:25px 29px;background:#FFF9F3;border-color:#F3E4D4"><div style="display:flex;gap:12px;align-items:center"><div class="circle-icon cream" style="height:52px;width:52px"><svg class="icon sm"><use href="#i-alert"/></svg></div><h3>LLM seul</h3></div><div style="margin-top:25px;font-size:20px;line-height:1.9;color:#7A5B39"><div>✕ Ne voit pas les agendas réels</div><div>✕ N'envoie pas d'invitation</div><div>✕ Peut se tromper</div></div></div>
+    <div style="width:90px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px"><svg class="icon xl" style="color:#099F95"><use href="#i-link"/></svg><span style="font-size:14px;font-weight:850;text-align:center;color:#099F95">OUTILS +<br/>DROITS</span></div>
+    <div class="card tint-mint" style="flex:1;padding:25px 29px;background:#EEFCF9"><div style="display:flex;gap:12px;align-items:center"><div class="circle-icon mint" style="height:52px;width:52px"><svg class="icon sm"><use href="#i-check"/></svg></div><h3>Application avec outils</h3></div><div style="margin-top:25px;font-size:20px;line-height:1.9;color:#245A58"><div>✓ Consulte les données autorisées</div><div>✓ Propose une action concrète</div><div>✓ Demande confirmation si nécessaire</div></div></div>
+  </div>
+  <div class="callout" style="position:absolute;top:586px;left:74px;right:74px">L'agent combine les capacités du modèle avec des <strong>outils contrôlés</strong>.</div>
+  <div class="foot"><span>Modèle ≠ application complète</span><strong>05 / 12</strong></div>
+</section>
+
+<!-- 06 -->
+<section class="slide" data-title="Workflow ou agent IA ?" data-notes="Durée : 3 min. Le contraste est la notion-clé. Dans un workflow, le développeur définit le chemin : toujours étape 1, 2, 3. Dans un système agentique, le modèle aide à choisir la prochaine action selon le résultat des outils. Ce ne sont pas des catégories totalement exclusives : un agent peut aussi appeler un workflow prédéfini. Analogie : recette fixe versus cuisinier qui adapte son prochain geste aux ingrédients.">
+  <div class="topline"><span class="brand"><i></i> LA DIFFÉRENCE CLÉ</span><span class="counter">06 / 12</span></div>
+  <div class="section">DEUX MANIÈRES D'ENCHAÎNER LES ÉTAPES</div>
+  <div class="slidehead"><h2>Workflow fixe <span style="font-weight:450;color:#A3B1C0">versus</span> agent adaptatif.</h2><p class="lead">La question : qui choisit la prochaine étape ?</p></div>
+  <div style="position:absolute;top:296px;left:74px;right:74px;height:295px;display:flex;gap:24px">
+    <div class="card" style="flex:1;padding:24px 24px 21px"><div style="display:flex;align-items:center;justify-content:space-between"><h3>Workflow IA</h3><span class="pill" style="background:#EDF3F8;color:#5B7087">Chemin prédéfini</span></div><div style="height:80px;display:flex;gap:8px;align-items:center;margin-top:29px"><div class="softblock" style="flex:1;text-align:center;padding:15px 7px;font-size:17px;font-weight:750">Entrée</div><div class="flowarrow" style="font-size:22px">→</div><div class="softblock" style="flex:1;text-align:center;padding:15px 7px;font-size:17px;font-weight:750">Étape 1</div><div class="flowarrow" style="font-size:22px">→</div><div class="softblock" style="flex:1;text-align:center;padding:15px 7px;font-size:17px;font-weight:750">Étape 2</div></div><p class="small" style="margin-top:19px">Exemple : recevoir un formulaire → rédiger un résumé → l'envoyer.</p></div>
+    <div class="card tint-mint" style="flex:1;padding:24px 24px 21px;background:#F5FFFD"><div style="display:flex;align-items:center;justify-content:space-between"><h3>Agent IA</h3><span class="pill">Choix adaptatif</span></div><div style="height:117px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px"><div class="softblock" style="padding:14px 13px;min-width:104px;text-align:center;font-size:16px;font-weight:750;background:white">Objectif</div><div class="flowarrow" style="font-size:24px">→</div><div style="width:172px;height:98px;border:2px dashed #3CBFAF;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#E5FBF5;color:#087B75"><svg class="icon sm"><use href="#i-loop"/></svg><strong>Choisir · agir</strong><span style="font-size:13px">observer / adapter</span></div><div class="flowarrow" style="font-size:24px">→</div><div class="softblock" style="padding:14px 12px;min-width:96px;text-align:center;font-size:16px;font-weight:750;background:white">Résultat</div></div><p class="small" style="margin-top:10px">Exemple : le créneau est pris → chercher une autre option.</p></div>
+  </div>
+  <div class="callout" style="position:absolute;top:606px;left:74px;right:74px;padding:14px 22px">Un agent peut <strong>adapter ses actions</strong> en fonction des résultats qu'il observe.</div>
+  <div class="foot"><span>Un agent peut aussi déclencher des workflows existants.</span><strong>06 / 12</strong></div>
+</section>
+
+<!-- 07 -->
+<section class="slide dark" data-title="Dans un agent, qui fait quoi ?" data-notes="Durée : 3 min 30. Expliquez les composants de gauche à droite. L'utilisateur définit un objectif. L'application orchestre le travail et donne des instructions au modèle. Le LLM interprète la demande et propose des actions. Le runtime vérifie permissions et limites avant d'exécuter les outils. Les résultats reviennent dans le contexte. Mémoire facultative ; l'agent n'a pas besoin de mémoire permanente. Insistez : le LLM ne se connecte pas directement et librement à un agenda.">
+  <div class="topline darkline"><span class="brand"><i></i> ARCHITECTURE SIMPLIFIÉE</span><span class="counter">07 / 12</span></div>
+  <div class="section alt">COMMENT LES PIÈCES S'ASSEMBLENT</div>
+  <div class="slidehead"><h2>Dans un agent, <span style="color:#75E5D4">qui fait quoi ?</span></h2><p class="lead">Le modèle propose. L'application exécute, selon les autorisations.</p></div>
+  <div style="position:absolute;top:289px;left:74px;right:74px;display:flex;align-items:center;gap:14px;height:286px">
+    <div class="card darkcard reveal" style="--delay:.05s;width:180px;height:194px;padding:20px;text-align:center;display:flex;align-items:center;flex-direction:column;justify-content:center"><svg class="icon xl" style="color:#91EADD"><use href="#i-user"/></svg><h3 style="font-size:21px;margin-top:15px">Objectif</h3><p style="color:#B3C6D9;font-size:16px;margin-top:10px">« Planifie une réunion. »</p></div>
+    <span class="flowarrow" style="color:#5F8F9E">→</span>
+    <div class="reveal" style="--delay:.17s;flex:1;height:276px;border:2px solid #3A7081;background:#17334A;border-radius:24px;padding:18px 21px;color:white">
+      <p style="text-align:center;color:#8CE8DA;font-size:16px;font-weight:850;letter-spacing:1.3px">APPLICATION / ORCHESTRATION</p>
+      <div style="display:flex;align-items:center;gap:13px;justify-content:center;margin-top:22px"><div style="width:130px;height:128px;border-radius:15px;background:#28435B;display:flex;align-items:center;justify-content:center;flex-direction:column"><svg class="icon xl"><use href="#i-file"/></svg><strong style="font-size:19px;margin-top:10px">Consignes</strong></div><div style="font-size:26px;color:#79B0C5">+</div><div style="width:139px;height:128px;border-radius:15px;background:#225E67;display:flex;align-items:center;justify-content:center;flex-direction:column"><svg class="icon xl" style="color:#98F1DC"><use href="#i-brain"/></svg><strong style="font-size:19px;margin-top:10px">LLM</strong></div><div style="font-size:26px;color:#79B0C5">+</div><div style="width:135px;height:128px;border-radius:15px;background:#28435B;display:flex;align-items:center;justify-content:center;flex-direction:column"><svg class="icon xl"><use href="#i-shield"/></svg><strong style="font-size:18px;margin-top:10px">Contrôles</strong></div></div>
+      <p style="font-size:15px;text-align:center;color:#AEC7D7;margin-top:14px">Orchestration · état de la tâche · mémoire éventuelle</p>
+    </div>
+    <div style="width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#78DED2"><span style="font-size:16px;font-weight:850">action</span><span style="font-size:36px">⇄</span><span style="font-size:15px;font-weight:700">retour</span></div>
+    <div class="card darkcard reveal" style="--delay:.30s;width:200px;height:252px;padding:19px"><p style="color:#91EEE0;letter-spacing:1px;font-weight:850;font-size:15px">OUTILS AUTORISÉS</p><div style="display:flex;align-items:center;gap:11px;margin-top:25px;font-size:19px"><svg class="icon sm"><use href="#i-calendar"/></svg> Calendrier</div><div style="display:flex;align-items:center;gap:11px;margin-top:23px;font-size:19px"><svg class="icon sm"><use href="#i-mail"/></svg> E-mail</div><div style="display:flex;align-items:center;gap:11px;margin-top:23px;font-size:19px"><svg class="icon sm"><use href="#i-search"/></svg> Recherche</div></div>
+  </div>
+  <div class="darkcallout" style="position:absolute;left:74px;right:74px;top:606px;text-align:center"><svg class="icon sm" style="vertical-align:middle;color:#80F0DE;margin-right:9px"><use href="#i-lock"/></svg> Les permissions et la validation humaine entourent tout le processus.</div>
+  <div class="foot"><span>Les outils peuvent utiliser des API pour communiquer avec d'autres services.</span><strong>07 / 12</strong></div>
+</section>
+
+<!-- 08 -->
+<section class="slide" data-title="Un agent utilise des outils" data-notes="Durée : 2 min 30. Montrer les cinq étapes, sans détail de code. Le modèle peut suggérer « consulter_agendas ». Mais ce n'est pas lui qui ouvre directement le calendrier : l'application vérifie les permissions et exécute l'appel à l'outil, qui peut passer par une API. Le résultat est interprété par le modèle pour prendre la prochaine décision. Bien distinguer outil, API et modèle.">
+  <div class="topline"><span class="brand"><i></i> CONNEXION AUX SERVICES</span><span class="counter">08 / 12</span></div>
+  <div class="section">OUTILS ET API, SANS CODE</div>
+  <div class="slidehead"><h2>Comment l'agent consulte-t-il<br/>un agenda ?</h2><p class="lead">Une action passe par l'application qui contrôle les accès.</p></div>
+  <div style="position:absolute;top:307px;left:74px;right:74px;height:245px;display:flex;align-items:stretch;gap:10px">
+    <div class="card reveal" style="--delay:.04s;flex:1;padding:21px 16px;text-align:center"><div class="circle-icon" style="margin:0 auto"><svg class="icon"><use href="#i-user"/></svg></div><p class="label" style="margin-top:17px">1</p><h3 style="margin-top:8px;font-size:21px">Demande</h3><p class="small" style="margin-top:9px;font-size:16px">« Trouve un créneau. »</p></div>
+    <span class="flowarrow" style="align-self:center;font-size:26px">→</span>
+    <div class="card reveal" style="--delay:.14s;flex:1;padding:21px 16px;text-align:center"><div class="circle-icon violet" style="margin:0 auto"><svg class="icon"><use href="#i-brain"/></svg></div><p class="label" style="margin-top:17px">2</p><h3 style="margin-top:8px;font-size:21px">Proposition</h3><p class="small" style="margin-top:9px;font-size:16px">Consulter les agendas</p></div>
+    <span class="flowarrow" style="align-self:center;font-size:26px">→</span>
+    <div class="card reveal" style="--delay:.24s;flex:1;padding:21px 16px;text-align:center"><div class="circle-icon cream" style="margin:0 auto"><svg class="icon"><use href="#i-shield"/></svg></div><p class="label" style="margin-top:17px">3</p><h3 style="margin-top:8px;font-size:21px">Autorisation</h3><p class="small" style="margin-top:9px;font-size:16px">Vérification des droits</p></div>
+    <span class="flowarrow" style="align-self:center;font-size:26px">→</span>
+    <div class="card reveal" style="--delay:.34s;flex:1;padding:21px 16px;text-align:center"><div class="circle-icon mint" style="margin:0 auto"><svg class="icon"><use href="#i-calendar"/></svg></div><p class="label" style="margin-top:17px">4</p><h3 style="margin-top:8px;font-size:21px">Outil</h3><p class="small" style="margin-top:9px;font-size:16px">Renvoie les créneaux</p></div>
+    <span class="flowarrow" style="align-self:center;font-size:26px">→</span>
+    <div class="card reveal" style="--delay:.44s;flex:1;padding:21px 16px;text-align:center"><div class="circle-icon" style="margin:0 auto"><svg class="icon"><use href="#i-check"/></svg></div><p class="label" style="margin-top:17px">5</p><h3 style="margin-top:8px;font-size:21px">Décision</h3><p class="small" style="margin-top:9px;font-size:16px">Proposer une heure</p></div>
+  </div>
+  <div class="callout" style="position:absolute;top:593px;left:74px;right:74px"><strong>API :</strong> un moyen standardisé pour que les applications communiquent.</div>
+  <div class="foot"><span>Le LLM suggère l'action ; l'application exécute l'outil.</span><strong>08 / 12</strong></div>
+</section>
+
+<!-- 09 -->
+<section class="slide" data-title="L'agent observe, décide et s'adapte" data-notes="Durée : 3 min. Raconter l'itération : l'agent regarde une proposition de créneau, constate le conflit d'agenda, propose une solution différente et continue jusqu'à ce que les conditions soient satisfaites. Il peut aussi s'arrêter ou demander l'accord d'une personne. Le diagramme représente une boucle simplifiée, pas l'unique architecture possible des agents IA.">
+  <div class="topline"><span class="brand"><i></i> LE CYCLE D'ACTION</span><span class="counter">09 / 12</span></div>
+  <div class="section">UNE BOUCLE QUI S'ADAPTE</div>
+  <div class="slidehead"><h2>Observer. Décider. Agir. Évaluer.</h2><p class="lead">Puis recommencer si l'objectif n'est pas atteint.</p></div>
+  <div style="position:absolute;top:292px;left:102px;width:770px;height:310px;border-radius:25px;background:#F2F7FB;border:1px solid #E0EAF2" class="visgrid">
+    <svg width="770" height="310" viewBox="0 0 770 310" style="position:absolute;inset:0;z-index:0" aria-hidden="true">
+      <defs><marker id="arrTeal" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0 6 3 0 6" fill="none" stroke="#15A89F" stroke-width="1.7" /></marker></defs>
+      <path d="M365 57 H464" stroke="#15A89F" stroke-width="4" fill="none" marker-end="url(#arrTeal)"/>
+      <path d="M586 106 V196" stroke="#15A89F" stroke-width="4" fill="none" marker-end="url(#arrTeal)"/>
+      <path d="M472 257 H363" stroke="#15A89F" stroke-width="4" fill="none" marker-end="url(#arrTeal)"/>
+      <path d="M245 201 V109" stroke="#15A89F" stroke-width="4" fill="none" marker-end="url(#arrTeal)"/>
+    </svg>
+    <div class="card" style="position:absolute;left:105px;top:19px;width:252px;height:77px;padding:16px 20px;display:flex;gap:14px;align-items:center;border-color:#BFE9E4"><div class="circle-icon mint" style="width:47px;height:47px;border-radius:12px"><svg class="icon sm"><use href="#i-search"/></svg></div><div><p class="number">01</p><h3 style="font-size:22px">Observer</h3></div></div>
+    <div class="card" style="position:absolute;left:468px;top:19px;width:248px;height:77px;padding:16px 20px;display:flex;gap:14px;align-items:center;border-color:#BFE9E4"><div class="circle-icon violet" style="width:47px;height:47px;border-radius:12px"><svg class="icon sm"><use href="#i-brain"/></svg></div><div><p class="number">02</p><h3 style="font-size:22px">Décider</h3></div></div>
+    <div class="card" style="position:absolute;left:468px;top:213px;width:248px;height:77px;padding:16px 20px;display:flex;gap:14px;align-items:center;border-color:#BFE9E4"><div class="circle-icon" style="width:47px;height:47px;border-radius:12px"><svg class="icon sm"><use href="#i-calendar"/></svg></div><div><p class="number">03</p><h3 style="font-size:22px">Agir</h3></div></div>
+    <div class="card" style="position:absolute;left:105px;top:213px;width:252px;height:77px;padding:16px 20px;display:flex;gap:14px;align-items:center;border-color:#BFE9E4"><div class="circle-icon cream" style="width:47px;height:47px;border-radius:12px"><svg class="icon sm"><use href="#i-check"/></svg></div><div><p class="number">04</p><h3 style="font-size:22px">Évaluer</h3></div></div>
+    <div style="position:absolute;left:322px;top:130px;width:159px;text-align:center;color:#348780;font-size:16px;font-weight:850;line-height:1.35">Objectif<br/>non atteint ?<br/><span style="font-size:25px">↻</span></div>
+  </div>
+  <div class="card" style="position:absolute;top:302px;right:74px;width:310px;height:298px;padding:25px;background:#172C49;color:white;border:0"><p style="color:#7DE2D5;font-size:14px;font-weight:800;letter-spacing:1px">EXEMPLE · RÉUNION</p><div style="margin-top:23px;font-size:21px;font-weight:750">14 h → indisponible</div><div style="width:2px;height:35px;background:#58869C;margin:9px 0 9px 11px"></div><div style="font-size:21px;font-weight:750">15 h → disponible</div><div style="width:2px;height:35px;background:#58869C;margin:9px 0 9px 11px"></div><div style="font-size:21px;font-weight:750;color:#90F2DF">Proposer 15 h ✓</div><p style="font-size:14px;margin-top:20px;color:#A8C4D6">Scénario fictif</p></div>
+  <div class="foot"><span>Le système peut aussi s'arrêter ou demander une validation.</span><strong>09 / 12</strong></div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="Exemple complet : organiser la réunion" data-notes="Durée : 3 min 30. Déroulez chaque étape sur une histoire simulée, sans connexion réelle à des calendriers : 1 objectif, 2 consultation des calendriers autorisés, 3 détection d'un conflit, 4 nouvelle proposition, 5 confirmation humaine, 6 préparation et envoi de l'invitation après accord. Le point pédagogique est que l'agent adapte le choix d'action ; les données observées sont fictives. On peut simplifier le dialogue en demandant au public quelle action il choisirait ensuite.">
+  <div class="topline"><span class="brand"><i></i> LE SCÉNARIO DE A À Z</span><span class="counter">10 / 12</span></div>
+  <div class="section">UNE MISE EN SITUATION SIMULÉE</div>
+  <div class="slidehead"><h2>Organiser une réunion, pas à pas.</h2><p class="lead">Objectif : 30 minutes, trois personnes, un créneau commun.</p></div>
+  <div style="position:absolute;left:74px;right:74px;top:291px;height:295px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:17px">
+    <div class="card reveal" style="--delay:.03s;padding:18px 21px;display:flex;gap:18px;align-items:center"><span style="font-size:52px;font-weight:900;color:#C6D4E3">01</span><div><h3 style="font-size:22px">Recevoir le but</h3><p class="small" style="margin-top:7px">« Réunir Alice, Lina et Samir »</p></div></div>
+    <div class="card reveal" style="--delay:.12s;padding:18px 21px;display:flex;gap:18px;align-items:center"><span style="font-size:52px;font-weight:900;color:#C6D4E3">02</span><div><h3 style="font-size:22px">Lire les agendas</h3><p class="small" style="margin-top:7px">Avec les accès nécessaires</p></div></div>
+    <div class="card reveal" style="--delay:.21s;padding:18px 21px;display:flex;gap:18px;align-items:center"><span style="font-size:52px;font-weight:900;color:#D9C3A6">03</span><div><h3 style="font-size:22px">Voir un conflit</h3><p class="small" style="margin-top:7px">14 h ne convient pas</p></div></div>
+    <div class="card reveal" style="--delay:.30s;padding:18px 21px;display:flex;gap:18px;align-items:center"><span style="font-size:52px;font-weight:900;color:#9CCAC4">04</span><div><h3 style="font-size:22px">S'adapter</h3><p class="small" style="margin-top:7px">Proposer 15 h à la place</p></div></div>
+    <div class="card reveal" style="--delay:.39s;padding:18px 21px;display:flex;gap:18px;align-items:center"><span style="font-size:52px;font-weight:900;color:#9CCAC4">05</span><div><h3 style="font-size:22px">Demander l'accord</h3><p class="small" style="margin-top:7px">Valider avant tout envoi</p></div></div>
+    <div class="card reveal" style="--delay:.48s;padding:18px 21px;display:flex;gap:18px;align-items:center;background:#E9FAF5;border-color:#B8E9D9"><span style="font-size:52px;font-weight:900;color:#149F8E">06</span><div><h3 style="font-size:22px">Envoyer si autorisé</h3><p class="small" style="margin-top:7px">Créer l'invitation confirmée</p></div></div>
+  </div>
+  <div class="foot"><span>Illustration fictive — aucune consultation réelle de calendrier.</span><strong>10 / 12</strong></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="Autonomie ne veut pas dire liberté totale" data-notes="Durée : 2 min 30. Ne pas présenter l'autonomie comme un accès illimité. Les actions sensibles requièrent des droits minimaux, des restrictions, et souvent une approbation explicite. Par exemple, l'agent peut lire les disponibilités sans pouvoir annuler des réunions. Mentionner brièvement que RAG aide à récupérer des connaissances et MCP standardise des connexions, mais ce n'est ni obligatoire ni un agent en soi. Multiplier les agents n'est pas nécessaire pour ce cas simple.">
+  <div class="topline"><span class="brand"><i></i> RISQUES ET GARDE-FOUS</span><span class="counter">11 / 12</span></div>
+  <div class="section">UNE AUTONOMIE ENCADRÉE</div>
+  <div class="slidehead"><h2>Utile, oui. <span style="color:#099A91">Sans limites, non.</span></h2><p class="lead">Un bon agent doit rester contrôlable et vérifiable.</p></div>
+  <div style="position:absolute;left:74px;right:74px;top:306px;height:250px;display:flex;gap:22px">
+    <div class="card" style="flex:1;padding:27px 25px"><div class="circle-icon cream"><svg class="icon"><use href="#i-alert"/></svg></div><h3 style="margin-top:20px">Erreurs possibles</h3><p class="small" style="margin-top:12px">Vérifier les réponses et les informations collectées.</p></div>
+    <div class="card" style="flex:1;padding:27px 25px"><div class="circle-icon violet"><svg class="icon"><use href="#i-lock"/></svg></div><h3 style="margin-top:20px">Données protégées</h3><p class="small" style="margin-top:12px">Accès limité aux informations nécessaires.</p></div>
+    <div class="card" style="flex:1;padding:27px 25px"><div class="circle-icon mint"><svg class="icon"><use href="#i-hand"/></svg></div><h3 style="margin-top:20px">Humain aux commandes</h3><p class="small" style="margin-top:12px">Validation avant envoi ou action sensible.</p></div>
+  </div>
+  <div class="callout" style="position:absolute;left:74px;right:74px;top:586px">L'autonomie ne signifie jamais <strong>des permissions illimitées</strong>.</div>
+  <div class="foot"><span>Pour aller plus loin : API · RAG · MCP · outils d'orchestration.</span><strong>11 / 12</strong></div>
+</section>
+
+<!-- 12 -->
+<section class="slide dark" data-title="Trois idées à retenir" data-notes="Durée : 1 min + 2 min Q&A. Résumez les trois idées : 1 le LLM comprend et génère du langage, 2 les outils relient le système aux services et données autorisés, 3 l'agent choisit des actions, observe les retours et adapte sa démarche sous supervision humaine. Questions : Un modèle seul peut-il vérifier un vrai agenda ? Non. Qui exécute un appel à l'outil ? L'application ou environnement d'exécution, après vérification des autorisations. Un agent peut-il envoyer une invitation automatiquement sans autorisation ? Non. Remerciez le public.">
+  <div class="topline darkline"><span class="brand"><i></i> À RETENIR</span><span class="counter">12 / 12</span></div>
+  <div class="section alt">CONCLUSION ET QUESTIONS</div>
+  <div class="slidehead"><h2 style="font-size:57px">Trois idées à retenir<span class="accent">.</span></h2><p class="lead">Un système d'IA agentique associe intelligence, outils et contrôle.</p></div>
+  <div style="position:absolute;top:300px;left:74px;right:74px;height:216px;display:flex;gap:20px">
+    <div class="card darkcard reveal" style="--delay:.08s;flex:1;padding:25px"><svg class="icon xl" style="color:#8AEADB"><use href="#i-brain"/></svg><h3 style="margin-top:16px;color:white">LLM</h3><p style="font-size:20px;color:#BBD1E1;line-height:1.35;margin-top:9px">Comprendre et générer</p></div>
+    <div class="card darkcard reveal" style="--delay:.20s;flex:1;padding:25px"><svg class="icon xl" style="color:#8AEADB"><use href="#i-link"/></svg><h3 style="margin-top:16px;color:white">Outils</h3><p style="font-size:20px;color:#BBD1E1;line-height:1.35;margin-top:9px">Accéder et agir</p></div>
+    <div class="card darkcard reveal" style="--delay:.32s;flex:1;padding:25px"><svg class="icon xl" style="color:#8AEADB"><use href="#i-loop"/></svg><h3 style="margin-top:16px;color:white">Agent</h3><p style="font-size:20px;color:#BBD1E1;line-height:1.35;margin-top:9px">Choisir et s'adapter</p></div>
+  </div>
+  <div class="darkcallout" style="position:absolute;left:74px;right:74px;top:551px;display:flex;justify-content:space-between;align-items:center;padding:25px 27px"><div><div style="font-size:17px;color:#8BE9DB;font-weight:800;letter-spacing:1px">QUESTIONS AU PUBLIC</div><div style="font-size:19px;margin-top:7px;color:white">Un LLM sans outil peut-il vérifier un agenda réel ?</div></div><div style="font-size:28px;color:#6FE2D2;font-weight:900">Q &amp; R</div></div>
+  <div class="foot"><span>Source pédagogique : notes Notion « Understanding AI Agents — 30-Minute Beginner Presentation »</span><strong>MERCI !</strong></div>
+</section>
+
+</main></div>
+<div id="progress" aria-hidden="true"><span></span></div>
+<div id="controls" aria-label="Commandes de présentation"><button id="prev" title="Précédent (←)">←</button><span id="count">01 / 12</span><button id="next" title="Suivant (→)">→</button><button id="overviewBtn" title="Vue d'ensemble (O)">▦</button><button id="notesBtn" title="Notes orateur (N)">☷</button><button id="fullBtn" title="Plein écran (F)">⛶</button></div>
+<div id="help">← → naviguer &nbsp;·&nbsp; N notes &nbsp;·&nbsp; O plan &nbsp;·&nbsp; F plein écran</div>
+<aside id="notes"><h4>Notes orateur</h4><div class="notescontent"></div></aside>
+<div id="overview"><h2>Vue d'ensemble <span style="float:right;font-size:14px;color:#C0D2E4;font-weight:450">Échap pour fermer</span></h2><div class="thumbs"></div></div>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')], stage=document.getElementById('stage'), progress=document.querySelector('#progress span'),count=document.getElementById('count');
+  let index=0;const hash=location.hash.match(/slide=(\d+)/);if(hash)index=Math.max(0,Math.min(slides.length-1,+hash[1]-1));
+  const notes=document.getElementById('notes'), overview=document.getElementById('overview');
+  function fit(){const w=innerWidth,h=innerHeight;const s=Math.min((w-28)/1280,(h-60)/720);stage.style.transform=`translate(-50%,-50%) scale(${Math.max(.1,s)})`;}
+  function show(i){index=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>{s.classList.toggle('active',j===index);s.setAttribute('aria-hidden',j===index?'false':'true')});count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');progress.style.width=((index+1)/slides.length*100)+'%';document.getElementById('prev').disabled=index===0;document.getElementById('next').disabled=index===slides.length-1;notes.querySelector('.notescontent').textContent=slides[index].dataset.notes || '';history.replaceState(null,'','#slide='+(index+1));}
+  document.getElementById('prev').onclick=()=>show(index-1);document.getElementById('next').onclick=()=>show(index+1);
+  document.getElementById('notesBtn').onclick=()=>{notes.classList.toggle('open')};document.getElementById('overviewBtn').onclick=toggleOverview;
+  function toggleOverview(){overview.classList.toggle('open');}
+  const thumbs=overview.querySelector('.thumbs');slides.forEach((s,i)=>{const b=document.createElement('button');b.className='thumb';b.innerHTML=`<strong>${String(i+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}</strong><span>${s.dataset.title || 'Diapositive'}</span>`;b.onclick=()=>{show(i);overview.classList.remove('open')};thumbs.appendChild(b)});
+  document.getElementById('fullBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+  document.addEventListener('keydown',e=>{if(e.target.closest('input, textarea, select'))return;if(e.key==='Escape'){overview.classList.remove('open');notes.classList.remove('open');return}if(e.key.toLowerCase()==='n'){notes.classList.toggle('open');return}if(e.key.toLowerCase()==='o'){toggleOverview();return}if(e.key.toLowerCase()==='f'){document.getElementById('fullBtn').click();return}if(overview.classList.contains('open'))return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(index+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(index-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1)});
+  let startX=0;document.addEventListener('touchstart',e=>{startX=e.touches[0]?.clientX||0},{passive:true});document.addEventListener('touchend',e=>{const d=(e.changedTouches[0]?.clientX||0)-startX;if(Math.abs(d)>75&&!overview.classList.contains('open'))show(index+(d<0?1:-1))},{passive:true});
+  window.addEventListener('resize',fit);fit();show(index);
+})();
+</script>
+</body>
+</html>

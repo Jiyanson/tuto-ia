@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Comprendre l’IA prédictive</title>
+  <style>
+    :root {
+      --orange: #ff7900;
+      --orange-dark: #ae4b00;
+      --black: #000;
+      --ink: #111;
+      --gray: #595959;
+      --line: #c8c8c8;
+      --soft: #f3f3f3;
+      --warm: #fff1e7;
+      --ok: #16803c;
+      --bad: #b42318;
+      font-family: Helvetica, Arial, sans-serif;
+      color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--black); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--orange-dark); outline-offset: 4px; }
+    .dark button:focus-visible, nav button:focus-visible { outline-color: var(--orange); }
+    .slide :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
+    [hidden] { display: none !important; }
+    p, h1, h2, h3, figure { margin: 0; }
+    strong { font-weight: 800; }
+    #viewport { position: fixed; inset: 5px 0 56px; }
+    #stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1280px;
+      height: 720px;
+      transform: translate(-50%, -50%) scale(var(--scale, 1));
+      transform-origin: center;
+      background: #fff;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      width: 1280px;
+      height: 720px;
+      padding: 34px 54px 70px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .slide.active { display: grid; grid-template-rows: 24px auto minmax(0, 1fr); }
+    .slide.dark { background: var(--black); color: #fff; }
+    .meta, .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--gray);
+      font-size: 13px;
+    }
+    .meta { text-transform: uppercase; font-weight: 700; letter-spacing: .08em; }
+    .meta-left { display: flex; align-items: center; gap: 10px; }
+    .sq { flex: 0 0 14px; width: 14px; height: 14px; display: block; background: var(--orange); }
+    .footer { position: absolute; inset: auto 54px 22px; min-height: 20px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .footer b { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+    .dark .meta, .dark .footer { color: #d2d2d2; }
+    .dark .footer { border-color: #454545; }
+    .slide-header { margin: 23px 0 22px; }
+    .slide-header h2 { font-size: 43px; line-height: 1.06; letter-spacing: -1.6px; }
+    .lede { margin-top: 10px; font-size: 23px; line-height: 1.3; color: var(--gray); }
+    .dark .lede { color: #d2d2d2; }
+    .body { min-height: 0; }
+    .notes, .print-only { display: none; }
+    .orange-text { color: var(--orange); }
+    .small { font-size: 17px; color: var(--gray); line-height: 1.35; }
+    .label { font-size: 15px; line-height: 1.25; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
+    .callout {
+      padding: 14px 18px;
+      background: var(--warm);
+      border-left: 6px solid var(--orange);
+      font-size: 21px;
+      line-height: 1.3;
+      font-weight: 750;
+    }
+    .marker-accent { color: var(--orange-dark); }
+    .node {
+      display: grid;
+      place-items: center;
+      padding: 12px 14px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      text-align: center;
+      font-weight: 800;
+    }
+    .node.accent { background: var(--orange); border-color: var(--orange); color: var(--black); }
+    .arrow {
+      width: 100%;
+      height: 2px;
+      position: relative;
+      background: currentColor;
+      color: var(--gray);
+    }
+    .arrow::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      border-left: 8px solid currentColor;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      transform: translateY(-50%);
+    }
+    .action {
+      border: 1px solid var(--ink);
+      min-height: 46px;
+      padding: 9px 15px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 750;
+    }
+    .action.primary { background: var(--orange); color: var(--black); border-color: var(--orange); }
+    .action:hover:not(:disabled) { box-shadow: inset 0 -3px 0 var(--orange-dark); }
+    .action:disabled { opacity: .46; }
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Ouverture et définition */
+    #slide-1.active { grid-template-rows: 24px minmax(0, 1fr); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 38px;
+    }
+    .hero h1 { font-size: 78px; letter-spacing: -4px; line-height: .95; }
+    .hero .lead { margin-top: 30px; max-width: 485px; font-size: 30px; line-height: 1.22; color: #f3f3f3; }
+    .hero .format { margin-top: 30px; color: #c8c8c8; font-size: 18px; }
+    .hero svg { display: block; width: 100%; }
+    .hero-dot { transform-box: fill-box; transform-origin: center; }
+    .active .hero-dot { animation: point-in .45s both; animation-delay: var(--delay, 0s); }
+    @keyframes point-in { from { opacity: .3; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+
+    .definition { display: grid; align-content: center; gap: 28px; }
+    .branches {
+      display: grid;
+      grid-template-columns: 230px 56px 230px 95px minmax(0, 1fr);
+      align-items: center;
+    }
+    .branches > .node { min-height: 112px; font-size: 24px; }
+    .branches .branch-lines { width: 100%; height: 270px; }
+    .outputs { display: grid; gap: 14px; }
+    .output-row {
+      min-height: 75px;
+      display: grid;
+      grid-template-columns: 138px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-left: 5px solid var(--orange);
+      background: var(--soft);
+      font-size: 19px;
+    }
+    .output-row strong { font-size: 22px; }
+
+    /* Données et boucle d’apprentissage */
+    .data-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .data-table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 22px; }
+    .data-table caption { caption-side: bottom; text-align: left; padding-top: 13px; }
+    .data-table th, .data-table td { padding: 12px 13px; text-align: right; }
+    .data-table th:last-child, .data-table td:last-child { width: 35%; }
+    .data-table thead th { background: var(--soft); border-bottom: 1px solid var(--line); }
+    .data-table thead tr:first-child th {
+      padding: 9px 12px;
+      background: var(--warm);
+      border-top: 4px solid var(--orange);
+      text-align: center;
+      font-size: 17px;
+    }
+    .data-table thead tr:first-child th:last-child { background: #e3e3e3; border-color: var(--gray); }
+    .data-table tbody td { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .data-table tbody td:last-child { font-weight: 750; background: #f7f7f7; }
+    .data-terms { display: grid; gap: 22px; }
+    .data-terms h3 { font-size: 26px; margin-bottom: 6px; }
+    .data-terms p { font-size: 20px; color: var(--gray); line-height: 1.34; }
+
+    .learn-layout { display: grid; grid-template-columns: 1.48fr 1fr; gap: 28px; align-items: center; }
+    .learn-loop svg { display: block; width: 100%; }
+    .learn-box { fill: var(--soft); stroke: var(--line); stroke-width: 1.5; }
+    .learn-box.is-current { fill: var(--warm); stroke: var(--orange-dark); stroke-width: 3; }
+    .learn-demo { background: var(--soft); border-top: 5px solid var(--orange); padding: 17px 20px 19px; }
+    .learn-demo .formula { font-size: 19px; margin: 8px 0 7px; }
+    .learn-readout { margin: 0 0 9px; }
+    .learn-readout .readout-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      gap: 12px;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+    }
+    .learn-readout dt { font-size: 17px; }
+    .learn-readout dd { margin: 0; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .learn-readout .unrevealed dd { color: var(--gray); }
+    .learn-demo .small { margin-top: 11px; font-size: 16px; }
+    #learn-detail { min-height: 2.7em; }
+
+    .methods { display: grid; grid-template-rows: 1fr auto; gap: 21px; align-content: center; }
+    .method-grid, .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .method, .comparison { background: var(--soft); border-top: 5px solid var(--ink); padding: 18px 20px; }
+    .method:first-child, .comparison:first-child { border-color: var(--orange); }
+    .method svg { display: block; width: 100%; height: 118px; margin-bottom: 13px; }
+    .method h3, .comparison h3 { font-size: 26px; letter-spacing: -.4px; }
+    .method p, .comparison p { margin-top: 8px; font-size: 21px; line-height: 1.28; }
+    .method .example, .comparison .example { margin-top: 10px; color: var(--gray); font-size: 18px; }
+
+    /* Les deux simulations partagent des contrôles natifs. */
+    .reg-layout { display: grid; grid-template-columns: 1.76fr 1fr; gap: 28px; align-items: center; }
+    .chart svg { width: 100%; display: block; overflow: visible; }
+    .chart text { fill: var(--gray); font-size: 17px; }
+    .chart .axis-title { font-weight: 750; fill: var(--ink); font-size: 18px; }
+    .chart .gridline { stroke: #e1e1e1; stroke-width: 1; }
+    .chart .axis { stroke: var(--gray); stroke-width: 1.4; }
+    .chart .trend { stroke: var(--orange-dark); stroke-width: 3.5; }
+    .chart .projection { stroke: var(--orange-dark); stroke-width: 1.8; stroke-dasharray: 6 5; }
+    .chart figcaption { color: var(--gray); font-size: 15px; line-height: 1.3; margin-top: 2px; }
+    .demo-controls { background: var(--soft); border-top: 5px solid var(--orange); padding: 20px 22px; }
+    .slider-label { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 20px; font-weight: 750; }
+    .slider-label output { font-variant-numeric: tabular-nums; color: var(--orange-dark); }
+    input[type="range"] { width: 100%; margin: 12px 0 1px; height: 28px; accent-color: var(--orange-dark); cursor: pointer; }
+    .scale-labels { display: flex; justify-content: space-between; color: var(--gray); font-size: 15px; }
+    .estimate-block { margin-top: 21px; padding: 16px 13px; background: #fff; border-left: 5px solid var(--orange); }
+    .estimate-block .label { display: block; }
+    .estimate-block output { display: block; margin-top: 4px; font-size: 40px; font-weight: 800; letter-spacing: -1px; }
+    .demo-controls .small { margin-top: 15px; }
+
+    .class-layout { display: grid; align-content: center; gap: 20px; }
+    .class-flow {
+      display: grid;
+      grid-template-columns: .8fr 36px .9fr 36px 1.6fr 36px 1.15fr;
+      align-items: center;
+    }
+    .class-flow .node { min-height: 53px; font-size: 18px; }
+    .class-inner { display: grid; grid-template-columns: 1.11fr 1fr; gap: 20px; align-items: start; }
+    .messages { margin: 0; padding: 13px 16px 16px; border: 1px solid var(--line); }
+    .messages legend { padding: 0 6px; font-size: 20px; font-weight: 800; }
+    .message { display: flex; gap: 11px; align-items: start; padding: 12px; background: var(--soft); font-size: 19px; line-height: 1.25; cursor: pointer; }
+    .message + .message { margin-top: 9px; }
+    .message:has(input:checked) { box-shadow: inset 4px 0 var(--orange-dark); background: var(--warm); }
+    .message input { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--orange-dark); }
+    .class-control { padding-top: 12px; padding-bottom: 12px; }
+    .shared-scale { display: block; width: 100%; height: 60px; margin-top: 4px; }
+    .class-result { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+    .class-result output { padding: 7px 11px; background: var(--orange); color: var(--ink); font-size: 23px; font-weight: 800; min-width: 105px; text-align: center; }
+    .class-result output.normal { background: #fff; box-shadow: inset 0 0 0 1px var(--gray); }
+    .class-caption { display: flex; justify-content: space-between; gap: 25px; }
+
+    /* Test, production et fiabilité */
+    .rails { display: grid; gap: 12px; align-content: center; }
+    .rail {
+      display: grid;
+      grid-template-columns: 182px 1.15fr 26px 1.15fr 26px 1fr;
+      gap: 9px;
+      align-items: center;
+      padding: 11px 13px;
+      background: var(--soft);
+    }
+    .rail:first-child { background: var(--warm); }
+    .rail h3 { font-size: 21px; }
+    .rail .node { min-height: 64px; background: #fff; font-size: 17px; line-height: 1.25; }
+    .rail .node.model { border: 2px solid var(--gray); }
+    .rail:first-child .node.model { border-color: var(--orange-dark); }
+    .rail .node small { display: block; margin-top: 1px; color: var(--gray); font-weight: 500; font-size: 15px; }
+    .parameter-trace { display: inline-flex; gap: 4px; margin-inline: 5px; align-items: center; height: 11px; vertical-align: -.08em; }
+    .parameter-trace i { width: 5px; height: 10px; background: var(--gray); transform-origin: bottom; }
+    .parameter-trace i:first-child { height: 7px; }
+    .parameter-trace i:last-child { height: 6px; }
+    .active .adjusting i { background: var(--orange-dark); animation: adjust .7s ease-in-out 3 alternate; }
+    .active .adjusting i:nth-child(2) { animation-delay: .17s; }
+    .active .adjusting i:nth-child(3) { animation-delay: .32s; }
+    @keyframes adjust { from { transform: scaleY(.45); } to { transform: scaleY(1.3); } }
+
+    .lifecycle { display: grid; align-content: center; gap: 13px; }
+    .lane { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 18px; padding: 15px; background: var(--soft); }
+    .lane.production { background: #fff; border: 1px solid var(--line); }
+    .lane h3 { font-size: 21px; align-self: center; }
+    .lane .node { min-height: 78px; background: #fff; font-size: 18px; line-height: 1.22; }
+    .lane .node.accent { background: var(--orange); }
+    .lane .node small { display: block; color: var(--gray); font-weight: 500; font-size: 15px; margin-top: 4px; }
+    .lane-flow { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr; gap: 6px; align-items: center; }
+    .lane-flow.live { grid-template-columns: 1fr 20px 1fr 20px 1fr 20px 1fr 20px 1.25fr; }
+    .feedback-flow { padding-left: 165px; display: flex; align-items: center; gap: 9px; color: var(--gray); font-size: 18px; }
+    .feedback-flow svg { flex: 0 0 130px; }
+    .feedback-flow strong { color: var(--ink); }
+
+    .risk-layout { display: grid; grid-template-columns: 1fr 1.22fr; gap: 23px; align-items: center; }
+    .risk-list { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 17px; }
+    .risk { border-top: 3px solid var(--line); padding: 10px 0 0; }
+    .risk:nth-child(3) { border-color: var(--orange); }
+    .risk h3 { font-size: 21px; }
+    .risk p { margin-top: 5px; font-size: 18px; color: var(--gray); line-height: 1.27; }
+    .risk-metric { grid-column: 1 / -1; padding: 11px 13px; font-size: 17px; }
+    .fit-plots { background: var(--soft); padding: 16px 15px 12px; }
+    .fit-plots svg { width: 100%; display: block; }
+    .fit-plots figcaption { margin-top: 6px; font-size: 15px; line-height: 1.3; color: var(--gray); }
+
+    .applications { display: grid; align-content: center; gap: 19px; }
+    .comparison { min-height: 222px; }
+    .comparison svg { display: block; width: 49px; height: 49px; padding: 8px; margin-bottom: 12px; background: var(--orange); color: var(--black); }
+    .agent-mini {
+      display: grid;
+      grid-template-columns: .7fr 30px 1.25fr 30px .7fr 30px 1.4fr;
+      align-items: center;
+    }
+    .agent-mini .node { min-height: 58px; font-size: 17px; }
+    .agent-mini .node:last-child { border: 2px solid var(--ink); }
+
+    /* Quiz et navigation */
+    #slide-12 .slide-header { margin-bottom: 16px; }
+    .close-layout { display: grid; grid-template-columns: .78fr 1.22fr; gap: 35px; align-items: center; }
+    .takeaway h3 { font-size: 49px; line-height: 1.03; letter-spacing: -1.8px; }
+    .takeaway ul { padding-left: 21px; margin: 28px 0 0; font-size: 20px; line-height: 1.65; }
+    .takeaway li::marker { color: var(--orange); }
+    .quiz { background: #fff; color: var(--ink); padding: 15px 20px 18px; border-top: 6px solid var(--orange); }
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .quiz-top .action { min-height: 33px; padding: 5px 11px; font-size: 15px; }
+    #quiz-question { margin-top: 10px; font-size: 24px; line-height: 1.2; }
+    .quiz-answers { display: grid; gap: 6px; margin-top: 11px; }
+    .quiz-answer {
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 6px 10px;
+      gap: 8px;
+      text-align: left;
+      background: var(--soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 18px;
+    }
+    .quiz-answer:disabled { opacity: 1; }
+    .quiz-answer.correct { border-color: var(--ok); background: #e9f5ed; }
+    .quiz-answer.wrong { border-color: var(--bad); background: #fff0ed; }
+    .quiz-answer .answer-mark { margin-left: auto; font-size: 13px; font-weight: 800; }
+    #quiz-feedback { min-height: 48px; margin-top: 9px; font-size: 17px; line-height: 1.25; }
+    #quiz-feedback.correct { color: #115a2b; }
+    #quiz-feedback.wrong { color: var(--bad); }
+    .quiz-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #quiz-score { font-size: 17px; font-weight: 800; }
+
+    #progress { position: fixed; inset: 0 0 auto; height: 5px; background: #363636; }
+    #progress span { display: block; height: 100%; background: var(--orange); transition: width .2s ease; }
+    #controls {
+      position: fixed;
+      z-index: 2;
+      right: 14px;
+      bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 19px;
+    }
+    #controls button {
+      width: 38px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 0;
+    }
+    #controls button:enabled:hover, #controls button[aria-expanded="true"] { background: var(--orange); }
+    #controls button:disabled { opacity: .45; }
+    #controls svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #count { padding-inline: 7px; font-size: 15px; font-weight: 750; color: #fff; font-variant-numeric: tabular-nums; }
+    #status { position: fixed; left: 16px; bottom: 13px; color: #fff; background: #292929; padding: 7px 11px; font-size: 14px; max-width: min(65vw, 420px); }
+    #status:empty { display: none; }
+    dialog {
+      max-width: calc(100vw - 26px);
+      max-height: calc(100dvh - 26px);
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-top: 8px solid var(--orange);
+      background: #fff;
+      color: var(--ink);
+    }
+    dialog::backdrop { background: #000b; }
+    dialog h2 { font-size: 29px; padding-right: 48px; margin-bottom: 18px; }
+    .panel-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      background: var(--soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 24px;
+      line-height: 1;
+    }
+    #notesPanel { width: min(460px, 100vw); margin: 13px 13px auto auto; }
+    #notes-title { margin-bottom: 10px; }
+    #notes-meta { color: var(--gray); font-size: 16px; margin-bottom: 12px; }
+    #notes-text { font-size: 20px; line-height: 1.5; }
+    #notes-text p + p { margin-top: 13px; }
+    #overview { width: min(950px, 100vw); }
+    #thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .thumb {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: start;
+      min-height: 82px;
+      text-align: left;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .thumb strong { font-size: 14px; color: var(--gray); }
+    .thumb[aria-current="true"] { border: 2px solid var(--orange-dark); background: var(--warm); }
+    @media (max-width: 620px) { #thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 360px) { #controls { right: 7px; gap: 3px; } #controls button { width: 34px; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    @page { size: 1280px 720px; margin: 0; }
+    @media print {
+      html, body { width: 1280px; height: auto; overflow: visible; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      #viewport, #stage { position: static; width: 1280px; height: auto; transform: none !important; }
+      #controls, #progress, #status, dialog, .screen-only { display: none !important; }
+      .slide, .slide.active {
+        position: relative;
+        display: grid !important;
+        grid-template-rows: 24px auto minmax(0, 1fr);
+        break-inside: avoid;
+        break-after: page;
+      }
+      #slide-1 { grid-template-rows: 24px minmax(0, 1fr); }
+      .slide:last-child { break-after: auto; }
+      .print-only { display: block; }
+      .quiz-print { padding: 12px 18px; background: #fff; color: var(--ink); border-top: 5px solid var(--orange); font-size: 19px; line-height: 1.2; }
+      .quiz-print ol { margin: 10px 0 0; padding-left: 20px; }
+      .quiz-print li + li { margin-top: 9px; }
+      .quiz-print small { display: block; font-size: 17px; color: var(--gray); margin-top: 2px; }
+      .learn-print { font-size: 19px; line-height: 1.52; }
+      .learn-print p + p { margin-top: 9px; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <main id="stage" aria-label="Présentation Comprendre l’IA prédictive">
+      <section class="slide dark active" id="slide-1" data-time="30" aria-labelledby="title-1">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Initiation</span><span>01 / 12</span></div>
+        <div class="hero body">
+          <header>
+            <h1 id="title-1" tabindex="-1">Comprendre<br> l’IA <span class="orange-text">prédictive</span></h1>
+            <p class="lead">Apprendre du passé pour estimer l’inconnu.</p>
+            <p class="format">15 minutes · Concepts et démonstrations interactives</p>
+          </header>
+          <svg viewBox="0 0 550 328" role="img" aria-label="Les observations alimentent un modèle qui fournit une estimation">
+            <path d="M29 67H89L167 152 M68 138H104L167 152 M29 223H89L167 152" fill="none" stroke="#818181" stroke-width="2"/>
+            <g fill="#fff">
+              <circle class="hero-dot" cx="29" cy="67" r="6" style="--delay:.1s"/><circle class="hero-dot" cx="68" cy="138" r="7" style="--delay:.23s"/><circle class="hero-dot" cx="29" cy="223" r="6" style="--delay:.35s"/>
+              <circle class="hero-dot" cx="51" cy="87" r="3" style="--delay:.31s"/><circle class="hero-dot" cx="48" cy="248" r="3" style="--delay:.2s"/><circle class="hero-dot" cx="103" cy="190" r="4" style="--delay:.42s"/>
+            </g>
+            <path d="M167 152H198m-7-5 7 5-7 5 M359 152h45m-8-5 8 5-8 5" fill="none" stroke="#ff7900" stroke-width="2.5"/>
+            <rect x="200" y="100" width="159" height="104" fill="#ff7900"/>
+            <rect x="406" y="100" width="138" height="104" fill="#000" stroke="#fff" stroke-width="2"/>
+            <text x="279.5" y="153" dominant-baseline="middle" text-anchor="middle" font-size="27" font-weight="800" fill="#000">Modèle</text>
+            <text x="475" y="153" dominant-baseline="middle" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">Estimation</text>
+            <text x="25" y="286" font-size="18" fill="#d2d2d2">Données observées</text>
+          </svg>
+        </div>
+        <div class="footer"><span>Les fondamentaux de l’IA prédictive</span><b>00:30</b></div>
+        <aside class="notes">
+          <p>Comment une application peut-elle estimer le prix d’une maison qu’elle n’a jamais vue, ou reconnaître un email indésirable ? Elle s’appuie sur des régularités apprises à partir de données. Nous allons comprendre ce mécanisme sans écrire de code.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-2" data-time="60" aria-labelledby="title-2">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Définition</span><span>02 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-2" tabindex="-1">Qu’est-ce que l’IA prédictive ?</h2>
+          <p class="lede">Un modèle utilise les données disponibles pour estimer une information inconnue.</p>
+        </header>
+        <div class="body definition">
+          <div class="branches">
+            <div class="node">Nouvelles<br>données</div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node accent">Modèle<br>entraîné</div>
+            <svg class="branch-lines" viewBox="0 0 95 270" aria-hidden="true">
+              <path d="M0 135h40V46h55 M40 135h55 M40 135v89h55" fill="none" stroke="#595959" stroke-width="2"/>
+              <path d="M87 41l8 5-8 5m0 79 8 5-8 5m0 79 8 5-8 5" fill="none" stroke="#595959" stroke-width="2"/>
+            </svg>
+            <div class="outputs">
+              <div class="output-row"><strong>Valeur</strong><span>Prix d’un logement</span></div>
+              <div class="output-row"><strong>Catégorie</strong><span>Email normal ou spam</span></div>
+              <div class="output-row"><strong>Probabilité</strong><span>Risque de panne</span></div>
+            </div>
+          </div>
+          <p class="callout">Une prédiction reste incertaine.</p>
+        </div>
+        <div class="footer"><span>Les fondamentaux de l’IA prédictive</span><b>01:00</b></div>
+        <aside class="notes">
+          <p>Un modèle est une représentation des relations entre les données. Il peut prévoir un résultat futur, comme les ventes de demain, ou estimer quelque chose sur la situation actuelle, par exemple si un email que l’on vient de recevoir est indésirable.</p>
+          <p>L’IA prédictive utilise souvent l’apprentissage automatique, ou Machine Learning, pour trouver ces relations. Des méthodes statistiques classiques servent aussi à produire des prévisions. Chaque estimation s’accompagne d’une incertitude.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-3" data-time="60" aria-labelledby="title-3">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Données</span><span>03 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-3" tabindex="-1">Les données, matière première du modèle</h2>
+          <p class="lede">Chaque ligne décrit un logement dont le prix de vente est connu.</p>
+        </header>
+        <div class="body data-layout">
+          <table class="data-table">
+            <caption class="small">Jeu de données fictif · Les prix sont en dirhams (DH).</caption>
+            <colgroup span="2"></colgroup><colgroup></colgroup>
+            <thead>
+              <tr><th scope="colgroup" colspan="2">Variables d’entrée</th><th scope="colgroup">Cible connue</th></tr>
+              <tr><th scope="col">Surface (m²)</th><th scope="col">Chambres</th><th scope="col">Prix observé (DH)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>50</td><td>1</td><td>400 000</td></tr>
+              <tr><td>70</td><td>2</td><td>560 000</td></tr>
+              <tr><td>90</td><td>3</td><td>720 000</td></tr>
+              <tr><td>110</td><td>3</td><td>880 000</td></tr>
+            </tbody>
+          </table>
+          <div class="data-terms">
+            <div><h3>Variables d’entrée</h3><p>Les informations fournies au modèle, ici la surface et le nombre de chambres. On les appelle aussi <em>features</em>.</p></div>
+            <div><h3>Cible</h3><p>Le résultat connu que le modèle apprend à estimer, ici le prix observé. Le terme anglais est <em>target</em>.</p></div>
+            <p class="callout">La qualité des données influence celle des estimations.</p>
+          </div>
+        </div>
+        <div class="footer"><span>Apprendre à partir d’exemples</span><b>01:00</b></div>
+        <aside class="notes">
+          <p>Les quatre observations fictives servent à distinguer les entrées de la cible. Pour estimer des prix réels, il faudrait des données plus nombreuses et représentatives. La localisation ou l’état du logement pourraient compter autant que la surface.</p>
+          <p>Dans le cas présenté, le modèle apprend à partir de réponses connues. On appelle cela l’apprentissage supervisé. On vérifie par exemple que toutes les surfaces utilisent la même unité et que les prix correspondent bien aux ventes observées.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-4" data-time="90" aria-labelledby="title-4">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Apprentissage</span><span>04 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-4" tabindex="-1">Comment une machine apprend</h2>
+          <p class="lede">Pendant l’entraînement, un algorithme ajuste les paramètres du modèle pour réduire ses erreurs.</p>
+        </header>
+        <div class="body learn-layout">
+          <figure class="learn-loop">
+            <svg viewBox="0 0 680 310" role="img" aria-labelledby="learn-svg-title">
+              <title id="learn-svg-title">Les entrées alimentent le modèle. On compare la prédiction à la réponse connue. L’erreur sert à ajuster les paramètres puis à refaire une estimation.</title>
+              <defs><marker id="arrow-learn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#595959"/></marker></defs>
+              <g fill="none" stroke="#595959" stroke-width="2" marker-end="url(#arrow-learn)">
+                <path d="M138 98H172"/><path d="M298 98H330"/><path d="M464 98H510"/><path d="M396 206V176H567V135"/><path d="M614 135V279H530"/><path d="M270 279H235V135"/>
+              </g>
+              <rect class="learn-box" x="8" y="61" width="130" height="74"/>
+              <rect class="learn-box" x="173" y="61" width="125" height="74"/>
+              <rect class="learn-box is-current" data-learn-node="0" x="331" y="61" width="133" height="74"/>
+              <rect class="learn-box" data-learn-node="2" x="511" y="61" width="150" height="74"/>
+              <rect class="learn-box" data-learn-node="1" x="313" y="206" width="166" height="33"/>
+              <rect class="learn-box" data-learn-node="3" x="270" y="257" width="260" height="43"/>
+              <g fill="#111" font-size="19" font-weight="750" text-anchor="middle" dominant-baseline="middle">
+                <text x="73" y="98">Entrées</text>
+                <text x="235.5" y="98">Modèle</text>
+                <text x="397.5" y="98">1. Estimation</text>
+                <text x="586" y="90">3. Calcul</text><text x="586" y="114">de l’erreur</text>
+                <text x="396" y="223" font-size="17">2. Réponse connue</text>
+                <text x="400" y="279" font-size="17">4. Ajustement des paramètres</text>
+              </g>
+            </svg>
+          </figure>
+          <div class="learn-demo">
+            <p class="label">Une itération illustrée pour 50 m²</p>
+            <p class="formula">Prix estimé = surface × coefficient appris</p>
+            <div class="screen-only">
+              <dl class="learn-readout">
+                <div class="readout-row" data-learn-row="0"><dt>Estimation à 6 000 DH/m²</dt><dd data-value="300 000 DH">300 000 DH</dd></div>
+                <div class="readout-row unrevealed" data-learn-row="1"><dt>Prix observé</dt><dd data-value="400 000 DH">…</dd></div>
+                <div class="readout-row unrevealed" data-learn-row="2"><dt>Écart absolu</dt><dd data-value="100 000 DH">…</dd></div>
+                <div class="readout-row unrevealed" data-learn-row="3"><dt>Coefficient révisé</dt><dd data-value="7 500 DH/m²">…</dd></div>
+              </dl>
+              <div class="action-row">
+                <button type="button" class="action primary" id="learn-next">Voir le prix observé</button>
+                <button type="button" class="action" id="learn-reset" disabled>Rejouer</button>
+              </div>
+              <p class="small" id="learn-detail" aria-live="polite">Le modèle produit une première estimation.</p>
+            </div>
+            <div class="print-only learn-print">
+              <p>6 000 DH/m² donnent une estimation de 300 000 DH. Le prix observé est de 400 000 DH, soit un écart de 100 000 DH.</p>
+              <p>À 7 500 DH/m², l’estimation monte à 375 000 DH et l’écart tombe à 25 000 DH.</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Estimer, comparer, ajuster</span><b>01:30</b></div>
+        <aside class="notes">
+          <p>Le coefficient en DH par mètre carré est un paramètre, c’est-à-dire une valeur numérique interne que l’algorithme ajuste. La surface reste une donnée d’entrée. Le prix de vente effectivement observé fournit la réponse connue.</p>
+          <p>Avec 6 000 DH/m², 50 m² donnent 300 000 DH, soit un écart de 100 000 DH avec les 400 000 DH observés. Pour illustrer un ajustement possible, 7 500 DH/m² donnent 375 000 DH, soit un écart de 25 000 DH. En pratique, l’algorithme ajuste les paramètres en s’appuyant sur de nombreuses observations. Les erreurs peuvent persister après l’entraînement.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-5" data-time="60" aria-labelledby="title-5">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Apprentissage</span><span>05 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-5" tabindex="-1">Trois formes d’apprentissage automatique</h2>
+          <p class="lede">Le Machine Learning apprend des régularités à partir de données ou d’expériences.</p>
+        </header>
+        <div class="body methods">
+          <div class="method-grid">
+            <article class="method">
+              <svg viewBox="0 0 335 118" aria-hidden="true" fill="none" stroke="#595959" stroke-width="2">
+                <path d="M40 98H306M40 98V14"/>
+                <circle cx="83" cy="76" r="6" fill="#111"/><circle cx="146" cy="65" r="6" fill="#111"/><circle cx="246" cy="33" r="6" fill="#111"/>
+                <path d="M92 75h19m44-11h19m81-33h19"/>
+                <g font-size="16" fill="#111" stroke="none"><text x="98" y="91">A</text><text x="163" y="81">A</text><text x="264" y="48">B</text></g>
+              </svg>
+              <h3>Supervisé</h3>
+              <p>Apprend avec des réponses connues.</p>
+              <p class="example">Exemple · Estimer le prix d’un logement</p>
+            </article>
+            <article class="method">
+              <svg viewBox="0 0 335 118" aria-hidden="true">
+                <g fill="none" stroke="#595959" stroke-width="2" stroke-dasharray="5 4"><ellipse cx="108" cy="70" rx="53" ry="35"/><ellipse cx="245" cy="45" rx="50" ry="31"/></g>
+                <g fill="#111"><circle cx="82" cy="68" r="5"/><circle cx="102" cy="52" r="5"/><circle cx="123" cy="65" r="5"/><circle cx="113" cy="86" r="5"/><circle cx="134" cy="80" r="5"/><circle cx="218" cy="45" r="5"/><circle cx="237" cy="29" r="5"/><circle cx="254" cy="44" r="5"/><circle cx="254" cy="59" r="5"/><circle cx="272" cy="40" r="5"/></g>
+              </svg>
+              <h3>Non supervisé</h3>
+              <p>Repère des structures sans cible connue.</p>
+              <p class="example">Exemple · Regrouper des clients</p>
+            </article>
+            <article class="method">
+              <svg viewBox="0 0 335 118" aria-hidden="true">
+                <rect x="12" y="23" width="112" height="58" fill="#fff" stroke="#595959" stroke-width="2"/><rect x="185" y="23" width="136" height="58" fill="#fff1e7" stroke="#ae4b00" stroke-width="2"/>
+                <path d="M124 52h59m-8-5 8 5-8 5M253 81v23H68V82m-5 8 5-8 5 8" fill="none" stroke="#595959" stroke-width="2"/>
+                <g fill="#111" font-size="17" font-weight="750" text-anchor="middle"><text x="68" y="58">Action</text><text x="253" y="58">Récompense</text></g>
+              </svg>
+              <h3>Par renforcement</h3>
+              <p>Apprend à agir grâce aux récompenses reçues.</p>
+              <p class="example">Exemple · Apprendre à jouer</p>
+            </article>
+          </div>
+          <p class="callout">La classification et la régression sont souvent des tâches d’apprentissage supervisé.</p>
+        </div>
+        <div class="footer"><span>Les approches du Machine Learning</span><b>01:00</b></div>
+        <aside class="notes">
+          <p>Dans le supervisé, l’algorithme apprend à relier les entrées aux réponses attendues. En non supervisé, il peut repérer des groupes sans qu’on lui fournisse de catégories. En renforcement, il apprend une stratégie d’action en fonction des récompenses reçues pour ses actions.</p>
+          <p>Ces approches répondent à des besoins différents. Les deux démonstrations qui suivent portent sur des tâches courantes en apprentissage supervisé. Un agent fondé sur un modèle de langage peut exécuter une boucle d’actions sans apprendre par renforcement pendant son utilisation.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-6" data-time="90" aria-labelledby="title-6">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Démonstration</span><span>06 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-6" tabindex="-1">Régression · prédire une valeur numérique</h2>
+          <p class="lede">On estime une quantité, comme un prix, des ventes ou une consommation électrique.</p>
+        </header>
+        <div class="body reg-layout">
+          <figure class="chart">
+            <svg id="regression-chart" viewBox="0 0 720 410" role="img" aria-labelledby="reg-title reg-desc">
+              <title id="reg-title">Prix estimé en fonction de la surface du logement</title>
+              <desc id="reg-desc">Les points sont des observations fictives. La droite représente le modèle prédéfini à 8 000 dirhams par mètre carré. Des traits pointillés relient l’estimation à chaque axe.</desc>
+              <text class="axis-title" x="99" y="23">Prix (DH)</text>
+              <text class="axis-title" x="686" y="374" text-anchor="end">Surface (m²)</text>
+              <g id="plot-grid"></g>
+              <path class="axis" d="M99 42V322H686" fill="none"/>
+              <line id="trend" class="trend"/>
+              <g id="observed-points" fill="#111"></g>
+              <line id="vertical-guide" class="projection"/>
+              <line id="horizontal-guide" class="projection"/>
+              <circle id="current-point" r="7.5" fill="#ff7900" stroke="#111" stroke-width="2"/>
+              <g transform="translate(99 400)">
+                <circle r="5" fill="#111"/>
+                <text x="12" y="6">Observations fictives</text>
+                <line class="trend" x1="187" x2="217"/>
+                <text x="224" y="6">Modèle prédéfini</text>
+                <circle cx="395" r="6" fill="#ff7900" stroke="#111" stroke-width="1.7"/>
+                <text x="408" y="6">Estimation</text>
+              </g>
+            </svg>
+            <figcaption>Simulation — données et modèle illustratifs. Les observations diffèrent de celles du tableau précédent.</figcaption>
+          </figure>
+          <div class="demo-controls">
+            <label for="surface" class="slider-label">Surface <output id="surface-value" for="surface">80 m²</output></label>
+            <input type="range" id="surface" min="50" max="110" step="5" value="80" aria-valuetext="80 mètres carrés">
+            <div class="scale-labels" aria-hidden="true"><span>50 m²</span><span>110 m²</span></div>
+            <div class="estimate-block"><span class="label" id="estimate-label">Prix estimé</span><output id="estimate" for="surface" aria-labelledby="estimate-label">640 000 DH</output></div>
+            <p class="small">Le modèle de la démonstration multiplie la surface par 8 000 DH/m².</p>
+          </div>
+        </div>
+        <div class="footer"><span>Le modèle estime un montant pour une nouvelle surface</span><b>01:30</b></div>
+        <aside class="notes">
+          <p>Réglez le curseur sur 80 m² et suivez les pointillés. L’estimation est de 640 000 DH. À 50 m² elle vaut 400 000 DH, et à 110 m² elle vaut 880 000 DH. Les observations fictives s’écartent de la droite. Par exemple, à 90 m² le point vaut 750 000 DH et la droite 720 000 DH.</p>
+          <p>La relation de 8 000 DH par mètre carré est fixée pour cette démonstration. Un véritable entraînement estimerait les paramètres à partir des données. Une droite peut résumer une tendance sans passer par chaque point. D’autres modèles représentent des relations non linéaires.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-7" data-time="90" aria-labelledby="title-7">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Démonstration</span><span>07 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-7" tabindex="-1">Classification · prédire une catégorie</h2>
+          <p class="lede">On attribue une catégorie à une observation, par exemple « Normal » ou « Spam ».</p>
+        </header>
+        <div class="body class-layout">
+          <div class="class-flow">
+            <div class="node">Email</div><i class="arrow" aria-hidden="true"></i>
+            <div class="node accent">Modèle</div><i class="arrow" aria-hidden="true"></i>
+            <div class="node">Probabilité estimée de spam</div><i class="arrow" aria-hidden="true"></i>
+            <div class="node">Catégorie</div>
+          </div>
+          <div class="class-inner">
+            <fieldset class="messages">
+              <legend>Choix de l’email fictif</legend>
+              <label class="message"><input type="radio" name="email" value="promo" data-score="85" checked><span>« Gagnez un cadeau, cliquez ici ! »</span></label>
+              <label class="message"><input type="radio" name="email" value="meeting" data-score="30"><span>« Voici le compte rendu de notre réunion. »</span></label>
+            </fieldset>
+            <div class="demo-controls class-control">
+              <label class="slider-label" for="threshold">Seuil de décision <output id="threshold-value" for="threshold">50 %</output></label>
+              <input type="range" min="0" max="100" step="1" value="50" id="threshold" aria-valuetext="50 pour cent">
+              <svg class="shared-scale" viewBox="0 0 450 65" aria-hidden="true">
+                <path d="M27 32H423" stroke="#c8c8c8" stroke-width="7"/>
+                <line id="spam-zone" x1="225" x2="423" y1="32" y2="32" stroke="#ff7900" stroke-width="7"/>
+                <g id="score-dot" transform="translate(363.6 32)"><circle r="8" fill="#111" stroke="#fff" stroke-width="2"/></g>
+                <g id="threshold-tick" transform="translate(225 32)"><path d="M-6 13H6L0 3z" fill="#ae4b00"/><path d="M0-10V5" stroke="#ae4b00" stroke-width="2"/></g>
+                <g font-size="15" fill="#595959"><text x="4" y="61">0 %</text><text x="446" y="61" text-anchor="end">100 %</text></g>
+              </svg>
+              <div class="class-result">
+                <p><strong>Score simulé</strong> <output id="email-score">85 %</output></p>
+                <output id="category" for="threshold" aria-label="Catégorie">Spam</output>
+              </div>
+            </div>
+          </div>
+          <div class="class-caption">
+            <p class="small">Règle · Score ≥ seuil : <strong>Spam</strong>. En dessous : <strong>Normal</strong>.</p>
+            <p class="small">Scores prédéfinis. La simulation n’exécute aucun modèle.</p>
+          </div>
+        </div>
+        <div class="footer"><span>Le seuil transforme le score en catégorie</span><b>01:30</b></div>
+        <aside class="notes">
+          <p>Faites varier le seuil pour le premier message. À 85 %, la catégorie reste « Spam » parce que la règle inclut l’égalité. À 86 %, elle devient « Normal ». Pour le second message, montrez le même basculement entre 30 % et 31 %. Ces scores sont prédéfinis et ne constituent pas une analyse des emails.</p>
+          <p>Un email légitime classé comme spam est un faux positif. Un spam classé comme normal est un faux négatif. Monter le seuil rend la règle plus exigeante : typiquement on bloque moins de messages légitimes, mais on peut laisser passer davantage de spams.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-8" data-time="90" aria-labelledby="title-8">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Les trois phases</span><span>08 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-8" tabindex="-1">Entraînement, test et inférence</h2>
+          <p class="lede">On apprend les paramètres, on vérifie le modèle, puis on l’utilise sur de nouvelles données.</p>
+        </header>
+        <div class="body rails">
+          <div class="rail">
+            <h3>Entraînement</h3>
+            <div class="node">Données d’entraînement<small>Avec réponses connues</small></div><i class="arrow" aria-hidden="true"></i>
+            <div class="node model">Apprentissage<small><span class="parameter-trace adjusting" aria-hidden="true"><i></i><i></i><i></i></span>Paramètres ajustés</small></div><i class="arrow" aria-hidden="true"></i>
+            <div class="node">Modèle entraîné</div>
+          </div>
+          <div class="rail">
+            <h3>Test</h3>
+            <div class="node">Données réservées au test<small>Variables d’entrée</small></div><i class="arrow" aria-hidden="true"></i>
+            <div class="node model">Modèle entraîné<small><span class="parameter-trace" aria-hidden="true"><i></i><i></i><i></i></span>Paramètres fixes</small></div><i class="arrow" aria-hidden="true"></i>
+            <div class="node">Mesure des erreurs<small>Comparaison aux réponses connues</small></div>
+          </div>
+          <div class="rail">
+            <h3>Inférence</h3>
+            <div class="node">Nouvelle donnée<small>Information à estimer</small></div><i class="arrow" aria-hidden="true"></i>
+            <div class="node model">Même modèle entraîné<small><span class="parameter-trace" aria-hidden="true"><i></i><i></i><i></i></span>Paramètres fixes</small></div><i class="arrow" aria-hidden="true"></i>
+            <div class="node">Nouvelle prédiction</div>
+          </div>
+          <p class="callout">Une prédiction utilise les paramètres appris pendant l’entraînement.</p>
+        </div>
+        <div class="footer"><span>Les données de test restent à part pendant l’entraînement</span><b>01:30</b></div>
+        <aside class="notes">
+          <p>L’entraînement, ou <em>training</em>, apprend les paramètres. On réserve d’autres observations pour le test. Leurs réponses connues servent à comparer les prédictions à la réalité. En pratique, on peut aussi utiliser un ensemble de validation pour sélectionner un modèle avant le test final.</p>
+          <p>L’inférence, ou <em>inference</em>, consiste à appliquer le modèle entraîné. Une application peut corriger un résultat sans modifier le modèle. Pour améliorer celui-ci, une équipe peut collecter des données, évaluer le modèle et déclencher un réentraînement si nécessaire.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-9" data-time="60" aria-labelledby="title-9">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Système prédictif</span><span>09 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-9" tabindex="-1">Architecture et cycle de vie</h2>
+          <p class="lede">Le modèle fournit une prédiction. Une personne ou une règle décide de la suite.</p>
+        </header>
+        <div class="body lifecycle">
+          <div class="lane">
+            <h3>Entraînement<br>hors ligne</h3>
+            <div class="lane-flow">
+              <div class="node">Données historiques</div><i class="arrow" aria-hidden="true"></i>
+              <div class="node">Préparation et apprentissage</div><i class="arrow" aria-hidden="true"></i>
+              <div class="node">Modèle entraîné</div>
+            </div>
+          </div>
+          <div class="lane production">
+            <h3>Utilisation<br>en production</h3>
+            <div class="lane-flow live">
+              <div class="node">Nouvelles données</div><i class="arrow" aria-hidden="true"></i>
+              <div class="node">Préparation</div><i class="arrow" aria-hidden="true"></i>
+              <div class="node accent">Modèle</div><i class="arrow" aria-hidden="true"></i>
+              <div class="node">Prédiction</div><i class="arrow" aria-hidden="true"></i>
+              <div class="node">Décision ou action<small>Personne ou règle</small></div>
+            </div>
+          </div>
+          <div class="feedback-flow">
+            <strong>Surveillance</strong>
+            <svg viewBox="0 0 130 24" width="130" height="24" aria-hidden="true"><path d="M5 12H124m-8-5 8 5-8 5" fill="none" stroke="#ae4b00" stroke-width="2" stroke-dasharray="5 4"/></svg>
+            <span>Collecte de nouvelles données</span>
+            <svg viewBox="0 0 130 24" width="130" height="24" aria-hidden="true"><path d="M5 12H124m-8-5 8 5-8 5" fill="none" stroke="#ae4b00" stroke-width="2" stroke-dasharray="5 4"/></svg>
+            <strong>Réentraînement éventuel</strong>
+          </div>
+        </div>
+        <div class="footer"><span>En production, le suivi des erreurs aide à décider d’une mise à jour</span><b>01:00</b></div>
+        <aside class="notes">
+          <p>Une application reçoit des données, les prépare, appelle un modèle et transmet l’estimation. Dans une équipe de maintenance, le modèle estime un risque de panne. Une règle de priorité ou un technicien décide quand intervenir. Exécuter une règle à partir d’un score suffit à automatiser une étape, et un agent implique une capacité à adapter ses actions à un objectif.</p>
+          <p>L’équipe surveille les performances, collecte de nouvelles données si nécessaire et décide s’il faut réentraîner et déployer une nouvelle version. Le réentraînement ne se déclenche pas automatiquement par défaut. Le terme <em>MLOps</em> regroupe les pratiques de mise en production, de surveillance et de maintenance de ces systèmes.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-10" data-time="90" aria-labelledby="title-10">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Évaluation</span><span>10 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-10" tabindex="-1">Fiabilité, risques et limites</h2>
+          <p class="lede">Pour juger une prédiction, on mesure les erreurs sur des cas représentatifs.</p>
+        </header>
+        <div class="body risk-layout">
+          <div class="risk-list">
+            <div class="risk"><h3>Erreur</h3><p>Écart avec la valeur observée ou catégorie incorrecte.</p></div>
+            <div class="risk"><h3>Biais</h3><p>Les données ou le modèle peuvent reproduire des inégalités.</p></div>
+            <div class="risk"><h3>Surapprentissage</h3><p>Le modèle suit trop les exemples appris et se trompe sur de nouveaux cas.</p></div>
+            <div class="risk"><h3>Dérive</h3><p>Les données ou les relations entre elles évoluent dans le temps.</p></div>
+            <p class="callout risk-metric">En régression, l’erreur moyenne absolue résume la taille des écarts.</p>
+          </div>
+          <figure class="fit-plots">
+            <svg viewBox="0 0 625 299" role="img" aria-labelledby="fit-title">
+              <title id="fit-title">Sur les mêmes données fictives, une courbe sinueuse suit chaque point d’entraînement mais se trompe davantage sur certains points de test qu’une tendance simple.</title>
+              <defs>
+                <g id="fit-grid">
+                  <path d="M26 46V217H284 M26 87H284 M26 130H284 M26 173H284" fill="none" stroke="#ccc" stroke-width="1.1"/>
+                  <text x="27" y="42" fill="#595959" font-size="14">Valeur</text><text x="283" y="234" fill="#595959" text-anchor="end" font-size="14">Entrée</text>
+                </g>
+                <g id="fit-points">
+                  <g fill="#111">
+                    <circle cx="45" cy="178" r="5"/><circle cx="90" cy="150" r="5"/><circle cx="144" cy="161" r="5"/><circle cx="207" cy="105" r="5"/><circle cx="257" cy="101" r="5"/>
+                  </g>
+                  <g fill="#fff" stroke="#111" stroke-width="2">
+                    <path d="M66 160l6 6-6 6-6-6z"/><path d="M116 140l6 6-6 6-6-6z"/><path d="M171 127l6 6-6 6-6-6z"/><path d="M236 107l6 6-6 6-6-6z"/>
+                  </g>
+                </g>
+              </defs>
+              <g>
+                <text x="26" y="24" font-size="19" font-weight="800" fill="#111">Une tendance simple</text>
+                <use href="#fit-grid"/>
+                <path d="M33 182L275 92" fill="none" stroke="#ae4b00" stroke-width="3"/>
+                <use href="#fit-points"/>
+              </g>
+              <g transform="translate(315 0)">
+                <text x="26" y="24" font-size="19" font-weight="800" fill="#111">Un modèle surappris</text>
+                <use href="#fit-grid"/>
+                <path d="M33 197C38 190 41 181 45 178C61 164 73 96 90 150C108 218 124 213 144 161C164 105 180 183 207 105C232 37 245 62 257 101C264 128 270 147 275 158" fill="none" stroke="#ae4b00" stroke-width="3"/>
+                <use href="#fit-points"/>
+              </g>
+              <circle cx="69" cy="275" r="5" fill="#111"/>
+              <text x="83" y="280" font-size="16" fill="#111">Entraînement</text>
+              <path d="M217 269l6 6-6 6-6-6z" fill="#fff" stroke="#111" stroke-width="2"/>
+              <text x="230" y="280" font-size="16" fill="#111">Test</text>
+              <path d="M322 275h26" stroke="#ae4b00" stroke-width="3"/>
+              <text x="355" y="280" font-size="16" fill="#111">Prédiction du modèle</text>
+            </svg>
+            <figcaption>Comparaison sur les mêmes observations fictives et à la même échelle.</figcaption>
+          </figure>
+        </div>
+        <div class="footer"><span>Les performances se vérifient aussi après la mise en production</span><b>01:30</b></div>
+        <aside class="notes">
+          <p>Sur les graphiques, les cercles représentent les observations d’entraînement et les losanges les observations de test. Le modèle surappris passe par les cercles. Il s’éloigne pourtant de certains losanges. Un modèle peut aussi apprendre sur des données peu représentatives ou voir ses performances baisser quand les pratiques changent.</p>
+          <p>En régression, l’erreur moyenne absolue (MAE) est la moyenne des écarts pris sans leur signe. Pour 10 000, 20 000 et 30 000 DH d’écart, la MAE vaut 20 000 DH. En classification, l’<em>accuracy</em> est la part de catégories correctement prédites. 90 réponses correctes sur 100 exemples donnent 90 % sur ces exemples. La fiabilité de chacune des futures réponses reste à examiner.</p>
+          <p>Sur 100 emails dont 99 normaux, un modèle qui répond toujours « Normal » obtient 99 % de bonnes réponses et rate tous les spams. D’autres mesures aident alors à voir quels types d’erreurs se produisent. Pour les décisions sensibles, surveillez les erreurs et prévoyez une supervision humaine.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-11" data-time="60" aria-labelledby="title-11">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Usages</span><span>11 / 12</span></div>
+        <header class="slide-header">
+          <h2 id="title-11" tabindex="-1">IA prédictive, générative et agentique</h2>
+          <p class="lede">Sur un même sujet, trois types d’applications peuvent se compléter.</p>
+        </header>
+        <div class="body applications">
+          <div class="compare-grid">
+            <article class="comparison">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5v23h25M8 23l7-6 5 2 8-9"/><circle cx="28" cy="10" r="2" fill="#000"/></svg>
+              <h3>IA prédictive</h3><p>Estime un résultat.</p><p class="example">Prévoir les ventes de demain.</p>
+            </article>
+            <article class="comparison">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h12l6 6v20H7zM19 3v7h6M11 15h10m-10 5h10m-10 5h7"/></svg>
+              <h3>IA générative</h3><p>Produit du contenu.</p><p class="example">Rédiger un rapport sur les ventes.</p>
+            </article>
+            <article class="comparison">
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="16" r="4"/><circle cx="25" cy="7" r="4"/><circle cx="25" cy="25" r="4"/><path d="M11 16h5V7h5m-5 9v9h5"/></svg>
+              <h3>IA agentique</h3><p>Poursuit un objectif et adapte ses actions.</p><p class="example">Analyser les ventes et proposer des actions.</p>
+            </article>
+          </div>
+          <div class="agent-mini">
+            <div class="node">Agent</div><i class="arrow" aria-hidden="true"></i>
+            <div class="node accent">Outil de prévision</div><i class="arrow" aria-hidden="true"></i>
+            <div class="node">Estimation</div><i class="arrow" aria-hidden="true"></i>
+            <div class="node">Décision du responsable</div>
+          </div>
+          <p class="small">Autres usages prédictifs · Filtrage des spams, estimation de prix, risque de panne et détection de fraude.</p>
+        </div>
+        <div class="footer"><span>Un agent peut utiliser une prévision et demander une validation humaine</span><b>01:00</b></div>
+        <aside class="notes">
+          <p>Un agent de gestion des stocks peut appeler un outil de prévision des ventes, utiliser un modèle génératif pour rédiger un rapport et demander l’approbation d’un responsable avant une commande. La prévision informe la décision.</p>
+          <p>La comparaison porte sur la finalité des applications. Les techniques se recoupent : par exemple, un modèle de langage génère du texte en prédisant des unités de texte successives, appelées <em>tokens</em>.</p>
+        </aside>
+      </section>
+
+      <section class="slide dark" id="slide-12" data-time="120" aria-labelledby="title-12">
+        <div class="meta"><span class="meta-left"><i class="sq" aria-hidden="true"></i>Conclusion</span><span>12 / 12</span></div>
+        <header class="slide-header"><h2 id="title-12" tabindex="-1">Quiz et conclusion</h2></header>
+        <div class="body close-layout">
+          <div class="takeaway">
+            <h3>Prédire, c’est <span class="orange-text">estimer</span> à partir de données.</h3>
+            <ul><li>Des données de qualité</li><li>Un modèle entraîné</li><li>Une prédiction à vérifier</li></ul>
+          </div>
+          <div class="quiz screen-only">
+            <div class="quiz-top"><p class="label" id="quiz-count">Question 1 / 4</p><button type="button" class="action" id="quiz-reset">Réinitialiser</button></div>
+            <h3 id="quiz-question" tabindex="-1"></h3>
+            <div class="quiz-answers" id="quiz-answers" aria-labelledby="quiz-question" role="group"></div>
+            <p id="quiz-feedback" aria-live="polite"></p>
+            <div class="quiz-bottom"><div id="quiz-score" aria-live="polite"></div><button type="button" class="action primary" id="quiz-next" disabled>Question suivante</button></div>
+          </div>
+          <div class="quiz-print print-only">
+            <strong>Les quatre questions et leurs réponses</strong>
+            <ol>
+              <li>Estimer le prix d’une maison est une tâche de quel type&nbsp;?<small>Régression. La valeur estimée est numérique.</small></li>
+              <li>Détecter un email spam est une tâche de quel type&nbsp;?<small>Classification. On attribue une catégorie.</small></li>
+              <li>Un modèle se réentraîne-t-il automatiquement à chaque prédiction&nbsp;?<small>Non. Utiliser les paramètres appris s’appelle l’inférence.</small></li>
+              <li>Si un modèle prédit une panne, la panne est-elle certaine&nbsp;?<small>Non. L’estimation reste incertaine.</small></li>
+            </ol>
+          </div>
+        </div>
+        <div class="footer"><span>Comprendre l’IA prédictive</span><b>02:00</b></div>
+        <aside class="notes">
+          <p>Posez les questions à l’oral avant de révéler chaque réponse. Si le temps est limité, faites répondre le public aux deux premières, puis laissez les deux dernières à faire individuellement.</p>
+          <p>Servez-vous des 30 dernières secondes pour retenir trois repères : des données de qualité, un modèle entraîné, une prédiction à vérifier. Faites la transition vers l’IA générative et l’IA agentique.</p>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div id="progress" role="progressbar" aria-label="Progression dans la présentation" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1"><span style="width:8.3333%"></span></div>
+  <nav id="controls" aria-label="Navigation de la présentation">
+    <button type="button" id="prev" title="Diapositive précédente" aria-label="Diapositive précédente" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7m-7-7h18"/></svg></button>
+    <span id="count" aria-hidden="true">01 / 12</span>
+    <button type="button" id="next" title="Diapositive suivante" aria-label="Diapositive suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 7 7-7 7m7-7H3"/></svg></button>
+    <button type="button" id="overviewBtn" title="Vue d’ensemble (O)" aria-label="Vue d’ensemble" aria-controls="overview" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"/></svg></button>
+    <button type="button" id="notesBtn" title="Notes du formateur (N)" aria-label="Notes du formateur" aria-controls="notesPanel" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h6"/></svg></button>
+    <button type="button" id="fullBtn" title="Plein écran (F)" aria-label="Activer le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  </nav>
+  <div id="status" role="status"></div>
+  <span id="announcement" class="sr-only" aria-live="polite"></span>
+
+  <dialog id="overview" aria-labelledby="overview-title">
+    <button type="button" class="panel-close" aria-label="Fermer la vue d’ensemble">×</button>
+    <h2 id="overview-title">Vue d’ensemble</h2>
+    <div id="thumbs"></div>
+  </dialog>
+  <dialog id="notesPanel" aria-labelledby="notes-panel-title">
+    <button type="button" class="panel-close" aria-label="Fermer les notes du formateur">×</button>
+    <h2 id="notes-panel-title">Notes du formateur</h2>
+    <p id="notes-meta"></p>
+    <h3 id="notes-title"></h3>
+    <div id="notes-text"></div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const select = (selector) => document.querySelector(selector);
+      const all = (selector) => Array.from(document.querySelectorAll(selector));
+      const slides = all(".slide");
+      const viewport = select("#viewport");
+      const stage = select("#stage");
+      const previous = select("#prev");
+      const next = select("#next");
+      const progress = select("#progress");
+      const count = select("#count");
+      const overview = select("#overview");
+      const notesPanel = select("#notesPanel");
+      const overviewButton = select("#overviewBtn");
+      const notesButton = select("#notesBtn");
+      const fullscreenButton = select("#fullBtn");
+      const announcement = select("#announcement");
+      let current = 0;
+      const pad = (number) => String(number).padStart(2, "0");
+      const format = new Intl.NumberFormat("fr-FR");
+      const price = (amount) => `${format.format(amount)} DH`;
+      const percent = (number) => `${number} %`;
+      const heading = (slide) => slide.querySelector("h1, h2");
+
+      function durationLabel(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainder = seconds % 60;
+        if (!minutes) return `${seconds} s`;
+        return remainder ? `${minutes} min ${remainder} s` : `${minutes} min`;
+      }
+
+      function fit() {
+        const scale = Math.min((viewport.clientWidth - 14) / 1280, viewport.clientHeight / 720);
+        stage.style.setProperty("--scale", Math.max(0.01, scale));
+      }
+
+      function updateNotes(slide) {
+        select("#notes-meta").textContent = `Diapositive ${pad(current + 1)} · ${durationLabel(Number(slide.dataset.time))}`;
+        select("#notes-title").textContent = heading(slide).textContent;
+        select("#notes-text").replaceChildren(...Array.from(slide.querySelector(".notes").children, (element) => element.cloneNode(true)));
+      }
+
+      function readHash() {
+        const match = /^#slide=(\d+)$/.exec(location.hash);
+        return match ? Number(match[1]) - 1 : 0;
+      }
+
+      function showSlide(index, { updateHash = true, focusHeading = false, announce = true } = {}) {
+        const hadSlideFocus = slides[current].contains(document.activeElement);
+        current = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, position) => slide.classList.toggle("active", position === current));
+        const slide = slides[current];
+        const totalText = `${pad(current + 1)} / ${pad(slides.length)}`;
+        count.textContent = totalText;
+        progress.querySelector("span").style.width = `${(current + 1) / slides.length * 100}%`;
+        progress.setAttribute("aria-valuenow", current + 1);
+        previous.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        if (updateHash) history.replaceState(null, "", `#slide=${current + 1}`);
+        updateNotes(slide);
+        all(".thumb").forEach((button, position) => {
+          if (position === current) button.setAttribute("aria-current", "true");
+          else button.removeAttribute("aria-current");
+        });
+        if (announce) announcement.textContent = `Diapositive ${current + 1} sur ${slides.length}. ${heading(slide).textContent}`;
+        if (hadSlideFocus || focusHeading) heading(slide).focus({ preventScroll: true });
+      }
+
+      function buildOverview() {
+        const thumbs = select("#thumbs");
+        slides.forEach((slide, index) => {
+          const thumb = document.createElement("button");
+          thumb.type = "button";
+          thumb.className = "thumb";
+          const meta = document.createElement("strong");
+          meta.textContent = `${pad(index + 1)} / ${pad(slides.length)} · ${durationLabel(Number(slide.dataset.time))}`;
+          const title = document.createElement("span");
+          title.textContent = heading(slide).textContent;
+          thumb.append(meta, title);
+          thumb.addEventListener("click", () => {
+            overview.close();
+            showSlide(index, { focusHeading: true });
+          });
+          thumbs.append(thumb);
+        });
+      }
+
+      function setDialog(dialog, button) {
+        const close = dialog.querySelector(".panel-close");
+        button.addEventListener("click", () => {
+          dialog.showModal();
+          button.setAttribute("aria-expanded", "true");
+          close.focus();
+        });
+        close.addEventListener("click", () => dialog.close());
+        dialog.addEventListener("close", () => button.setAttribute("aria-expanded", "false"));
+        dialog.addEventListener("click", (event) => {
+          if (event.target !== dialog) return;
+          const bounds = dialog.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right ||
+              event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+        });
+      }
+
+      async function toggleFullscreen() {
+        const status = select("#status");
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+          status.textContent = "";
+        } catch {
+          status.textContent = "Le plein écran est indisponible dans cette fenêtre.";
+        }
+      }
+
+      function handleShortcuts(event) {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+            overview.open || notesPanel.open) return;
+        const target = event.target;
+        if (target instanceof Element && target.closest("button, input, select, textarea, a, [contenteditable]")) return;
+        const key = event.key.toLowerCase();
+        if (["arrowright", "arrowdown", "pagedown", " "].includes(key)) {
+          event.preventDefault();
+          showSlide(current + 1);
+        } else if (["arrowleft", "arrowup", "pageup"].includes(key)) {
+          event.preventDefault();
+          showSlide(current - 1);
+        } else if (key === "home" || key === "end") {
+          event.preventDefault();
+          showSlide(key === "home" ? 0 : slides.length - 1);
+        } else if (key === "o") {
+          overviewButton.click();
+        } else if (key === "n") {
+          notesButton.click();
+        } else if (key === "f") {
+          toggleFullscreen();
+        }
+      }
+
+      function setupPresentation() {
+        buildOverview();
+        fit();
+        showSlide(readHash(), { updateHash: false, announce: false });
+        previous.addEventListener("click", () => showSlide(current - 1, { focusHeading: true }));
+        next.addEventListener("click", () => showSlide(current + 1, { focusHeading: true }));
+        fullscreenButton.addEventListener("click", toggleFullscreen);
+        setDialog(overview, overviewButton);
+        setDialog(notesPanel, notesButton);
+        document.addEventListener("keydown", handleShortcuts);
+        document.addEventListener("fullscreenchange", () => {
+          fullscreenButton.setAttribute("aria-label", document.fullscreenElement ? "Quitter le plein écran" : "Activer le plein écran");
+          fit();
+        });
+        window.addEventListener("resize", fit);
+        window.addEventListener("hashchange", () => showSlide(readHash(), { updateHash: false }));
+      }
+
+      function setupLearning() {
+        const nextStep = select("#learn-next");
+        const replay = select("#learn-reset");
+        const rows = all("[data-learn-row]");
+        const nodes = all("[data-learn-node]");
+        const messages = [
+          "Le modèle produit une première estimation.",
+          "On dispose du prix de vente observé pour cette maison.",
+          "On calcule la distance entre l’estimation et la réponse connue.",
+          "Après cet ajustement illustratif, le modèle estime 375 000 DH. L’écart est de 25 000 DH."
+        ];
+        const actions = ["Voir le prix observé", "Calculer l’écart", "Ajuster le coefficient", "Itération terminée"];
+        let step = 0;
+
+        function render() {
+          rows.forEach((row, index) => {
+            const value = row.querySelector("dd");
+            row.classList.toggle("unrevealed", index > step);
+            value.textContent = index <= step ? value.dataset.value : "…";
+          });
+          nodes.forEach((node) => node.classList.toggle("is-current", Number(node.dataset.learnNode) === step));
+          nextStep.textContent = actions[step];
+          select("#learn-detail").textContent = messages[step];
+          nextStep.disabled = step === messages.length - 1;
+          replay.disabled = step === 0;
+        }
+
+        nextStep.addEventListener("click", () => {
+          step += 1;
+          render();
+          if (nextStep.disabled) replay.focus();
+        });
+        replay.addEventListener("click", () => {
+          step = 0;
+          render();
+          nextStep.focus();
+        });
+      }
+
+      function svgElement(name, attributes, content) {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+        for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+        if (content !== undefined) element.textContent = content;
+        return element;
+      }
+
+      function setLine(line, x1, y1, x2, y2) {
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+      }
+
+      function setupRegression() {
+        const surfaceInput = select("#surface");
+        const surfaceOutput = select("#surface-value");
+        const estimate = select("#estimate");
+        const verticalGuide = select("#vertical-guide");
+        const horizontalGuide = select("#horizontal-guide");
+        const currentPoint = select("#current-point");
+        const grid = select("#plot-grid");
+        const observations = [[50, 410000], [70, 535000], [90, 750000], [110, 865000]];
+        const axes = { left: 99, right: 686, top: 42, bottom: 322, minPrice: 350000, maxPrice: 950000 };
+        const minimum = Number(surfaceInput.min);
+        const maximum = Number(surfaceInput.max);
+        const model = (surface) => surface * 8000;
+        const x = (surface) => axes.left + (surface - minimum) * (axes.right - axes.left) / (maximum - minimum);
+        const y = (amount) => axes.bottom - (amount - axes.minPrice) * (axes.bottom - axes.top) / (axes.maxPrice - axes.minPrice);
+
+        for (let amount = 400000; amount <= 900000; amount += 100000) {
+          const py = y(amount);
+          grid.append(svgElement("line", { class: "gridline", x1: axes.left, y1: py, x2: axes.right, y2: py }));
+          grid.append(svgElement("text", { x: axes.left - 10, y: py + 5, "text-anchor": "end" }, format.format(amount)));
+        }
+        for (let surface = minimum; surface <= maximum; surface += 10) {
+          const px = x(surface);
+          grid.append(svgElement("line", { class: "gridline", x1: px, y1: axes.top, x2: px, y2: axes.bottom }));
+          grid.append(svgElement("text", { x: px, y: axes.bottom + 24, "text-anchor": "middle" }, surface));
+        }
+        setLine(select("#trend"), x(minimum), y(model(minimum)), x(maximum), y(model(maximum)));
+        for (const [surface, amount] of observations) {
+          const point = svgElement("circle", { cx: x(surface), cy: y(amount), r: 5.5, "data-surface": surface, "data-price": amount });
+          point.append(svgElement("title", {}, `Observation fictive · ${surface} m² · ${price(amount)}`));
+          select("#observed-points").append(point);
+        }
+
+        function update() {
+          const surface = Number(surfaceInput.value);
+          const amount = model(surface);
+          const px = x(surface);
+          const py = y(amount);
+          surfaceOutput.value = `${surface} m²`;
+          surfaceInput.setAttribute("aria-valuetext", `${surface} mètres carrés`);
+          estimate.value = price(amount);
+          setLine(verticalGuide, px, py, px, axes.bottom);
+          setLine(horizontalGuide, axes.left, py, px, py);
+          currentPoint.setAttribute("cx", px);
+          currentPoint.setAttribute("cy", py);
+        }
+
+        surfaceInput.addEventListener("input", update);
+        update();
+      }
+
+      function setupClassification() {
+        const thresholdInput = select("#threshold");
+        const thresholdOutput = select("#threshold-value");
+        const scoreOutput = select("#email-score");
+        const category = select("#category");
+        const scoreDot = select("#score-dot");
+        const thresholdTick = select("#threshold-tick");
+        const spamZone = select("#spam-zone");
+        const scalePosition = (number) => 27 + number * 3.96;
+
+        function update() {
+          const selectedEmail = select("input[name=email]:checked");
+          const score = Number(selectedEmail.dataset.score);
+          const threshold = Number(thresholdInput.value);
+          const isSpam = score >= threshold;
+          scoreOutput.value = percent(score);
+          thresholdOutput.value = percent(threshold);
+          thresholdInput.setAttribute("aria-valuetext", `${threshold} pour cent`);
+          category.value = isSpam ? "Spam" : "Normal";
+          category.classList.toggle("normal", !isSpam);
+          scoreDot.setAttribute("transform", `translate(${scalePosition(score)} 32)`);
+          thresholdTick.setAttribute("transform", `translate(${scalePosition(threshold)} 32)`);
+          spamZone.setAttribute("x1", scalePosition(threshold));
+        }
+
+        thresholdInput.addEventListener("input", update);
+        all("input[name=email]").forEach((option) => option.addEventListener("change", update));
+        update();
+      }
+
+      function setupQuiz() {
+        const questions = [
+          {
+            title: "Quelle tâche estime le prix d’une maison\u00a0?",
+            choices: ["Classification", "Régression", "Génération de texte"],
+            correct: 1,
+            explanation: "La régression estime une valeur numérique."
+          },
+          {
+            title: "Quelle tâche consiste à détecter un spam\u00a0?",
+            choices: ["Classification", "Régression", "Réentraînement"],
+            correct: 0,
+            explanation: "La classification attribue une catégorie."
+          },
+          {
+            title: "Un modèle se réentraîne-t-il automatiquement à chaque prédiction\u00a0?",
+            choices: ["Oui", "Non"],
+            correct: 1,
+            explanation: "Utiliser les paramètres déjà appris s’appelle l’inférence."
+          },
+          {
+            title: "Si un modèle prédit une panne, la panne est-elle certaine\u00a0?",
+            choices: ["Oui", "Non"],
+            correct: 1,
+            explanation: "L’estimation permet d’évaluer un risque. Elle peut se révéler fausse."
+          }
+        ];
+
+        const counter = select("#quiz-count");
+        const prompt = select("#quiz-question");
+        const answers = select("#quiz-answers");
+        const feedback = select("#quiz-feedback");
+        const scoreOutput = select("#quiz-score");
+        const nextQuestion = select("#quiz-next");
+        const reset = select("#quiz-reset");
+        let index = 0;
+        let score = 0;
+
+        function answer(choice) {
+          const question = questions[index];
+          const correct = choice === question.correct;
+          if (correct) score += 1;
+          Array.from(answers.children).forEach((button, option) => {
+            button.disabled = true;
+            if (option === question.correct) {
+              button.classList.add("correct");
+              button.querySelector(".answer-mark").textContent = "Bonne réponse";
+            } else if (option === choice) {
+              button.classList.add("wrong");
+              button.querySelector(".answer-mark").textContent = "Votre réponse";
+            }
+          });
+          feedback.className = correct ? "correct" : "wrong";
+          feedback.textContent = `${correct ? "Correct." : "Incorrect."} ${question.explanation}`;
+          if (index === questions.length - 1) {
+            scoreOutput.textContent = `Résultat · ${score} / ${questions.length}`;
+            reset.focus();
+          } else {
+            nextQuestion.disabled = false;
+            nextQuestion.focus();
+          }
+        }
+
+        function renderQuestion({ focus = true } = {}) {
+          const question = questions[index];
+          counter.textContent = `Question ${index + 1} / ${questions.length}`;
+          prompt.textContent = question.title;
+          feedback.className = "";
+          feedback.textContent = "";
+          nextQuestion.hidden = index === questions.length - 1;
+          nextQuestion.disabled = true;
+          answers.replaceChildren(...question.choices.map((label, option) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "quiz-answer";
+            button.textContent = `${String.fromCharCode(65 + option)}. ${label}`;
+            const mark = document.createElement("span");
+            mark.className = "answer-mark";
+            button.append(mark);
+            button.addEventListener("click", () => answer(option));
+            return button;
+          }));
+          if (focus) prompt.focus();
+        }
+
+        nextQuestion.addEventListener("click", () => {
+          index += 1;
+          renderQuestion();
+        });
+        reset.addEventListener("click", () => {
+          index = 0;
+          score = 0;
+          scoreOutput.textContent = "";
+          renderQuestion();
+        });
+        renderQuestion({ focus: false });
+      }
+
+      setupPresentation();
+      setupLearning();
+      setupRegression();
+      setupClassification();
+      setupQuiz();
+    })();
+  </script>
+</body>
+</html>
